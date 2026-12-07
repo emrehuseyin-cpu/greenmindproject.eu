@@ -1,5 +1,6 @@
 # macOS
 .DS_Store
 
-# Local-only: the original single-file version, kept for comparison
+# Local-only reference & raw brand kit (production web assets are in css/, fonts/, images/, favicon.svg)
 greenmind-reference.html
+greenmind-brand-kit/

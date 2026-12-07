@@ -9,4 +9,4 @@ deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html/
     - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -R index.html site.html favicon.svg og-image.png css js images $DEPLOYPATH
+    - /bin/cp -R index.html favicon.svg og-image.png css js fonts images $DEPLOYPATH
