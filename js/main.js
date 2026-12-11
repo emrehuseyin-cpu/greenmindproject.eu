@@ -12,6 +12,28 @@
     rvs.forEach(function(el){io.observe(el)});
   }
 
+  /* ---------- journey status + countdown ---------- */
+  var stops=[].slice.call(document.querySelectorAll(".stop")),now=Date.now(),next=null;
+  stops.forEach(function(li){
+    var s=new Date(li.dataset.start+"T09:00:00+00:00").getTime(),e=new Date(li.dataset.end+"T23:59:00+00:00").getTime(),chip=li.querySelector(".chip"),st=li.dataset.status;
+    li.classList.remove("is-next");
+    if(st==="completed"){chip.className="chip done";chip.textContent="Completed"}
+    else if(!next){chip.className="chip next";chip.textContent=(now>=s&&now<=e)?"Scheduled now":"Next";li.classList.add("is-next");next={li:li,s:s,e:e}}
+    else{chip.className="chip";chip.textContent="Upcoming"}
+  });
+  function tick(){
+    if(!next){$("nx-title").textContent="All four meetings are complete";$("nx-meta").textContent="Results are being published";$("cd").innerHTML="";return}
+    $("nx-title").textContent=next.li.querySelector("h3").textContent;
+    var place=next.li.querySelector("p").textContent.split(".")[0];
+    var nowMs=Date.now();
+    $("nx-meta").textContent="Next stop · "+place+" · "+next.li.querySelector(".when").textContent;
+    if(nowMs>=next.s&&nowMs<=next.e){$("cd").innerHTML="<span>Scheduled now</span>";return}
+    if(nowMs>next.e){$("cd").innerHTML="<span>Upcoming</span>";return}
+    var s=Math.max(0,Math.floor((next.s-nowMs)/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    $("cd").innerHTML="<span>"+d+" d</span><span>"+h+" h</span><span>"+m+" min</span>";
+  }
+  tick();setInterval(tick,30000);
+
   /* ---------- hero parallax + falling leaves ---------- */
   var hero=$("hero"),scene=$("scene");
   if(motionOK){
@@ -30,7 +52,7 @@
   }
 
   /* ---------- tabs ---------- */
-  var tabs=[].slice.call(document.querySelectorAll('#toolkit [role="tab"]'));
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
   tabs.forEach(function(t){t.addEventListener("click",function(){tabs.forEach(function(o){o.setAttribute("aria-selected",o===t);$(o.getAttribute("aria-controls")).hidden=o!==t})})});
 
   /* ---------- history strip ---------- */
@@ -83,7 +105,7 @@
     8:[["16","International Day for the Preservation of the Ozone Layer","What does the ozone success teach us about cooperation?"]],
     9:[["16","World Food Day","Is wasting food a moral failure?"]],
     10:[["6","Day for Preventing the Exploitation of the Environment in War","Is nature a victim of war?"]],
-    11:[["5","World Soil Day","Can we owe something to the ground under our feet?"],["11","International Mountain Day","Why do mountains make people stop and think?"],["20–25","GreenMind A4 Workshop in Madeira","Ecology & Climate Action from a Green Philosophy Perspective."]]
+    11:[["5","World Soil Day","Can we owe something to the ground under our feet?"],["11","International Mountain Day","Why do mountains make people stop and think?"],["20–25","GreenMind A4 Workshop in Madeira","Climate justice, rights of nature and collaborative tool testing."]]
   };
   var wheel=$("wheel"),C=170;
   function pt(r,a){var x=a*Math.PI/180;return (C+r*Math.cos(x)).toFixed(1)+" "+(C+r*Math.sin(x)).toFixed(1)}
