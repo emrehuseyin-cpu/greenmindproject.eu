@@ -67,7 +67,19 @@
   var galGrid=$("gal-grid"),galSub=$("gal-sub"),galTabs=[].slice.call(document.querySelectorAll("#gal-tabs button"));
   var lb=$("lightbox"),lbImg=$("lb-img"),lbCap=$("lb-cap"),curAlbum="a2",curIdx=0;
   var camSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-  Object.keys(ACTIVITY_PHOTOS).forEach(function(k){var c=$("cnt-"+k);if(c)c.textContent="("+ACTIVITY_PHOTOS[k].items.length+")"});
+  Object.keys(ACTIVITY_PHOTOS).forEach(function(k){
+    var items=ACTIVITY_PHOTOS[k].items;
+    var c=$("cnt-"+k);if(c)c.textContent="("+items.length+")";
+    var badge=document.querySelector('[data-badge-gal="'+k+'"]');
+    if(badge)badge.textContent=items.length?(items.length+(items.length===1?" photo":" photos")):"Photo slot";
+    if(items.length){
+      [].forEach.call(document.querySelectorAll('[data-cover-gal="'+k+'"] img'),function(img){
+        img.src=items[0].src;
+        img.alt=items[0].caption||ACTIVITY_PHOTOS[k].label;
+        img.hidden=false;
+      });
+    }
+  });
   function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
   function renderGallery(key){
     curAlbum=key;
@@ -99,6 +111,16 @@
         renderGallery(b.dataset.gal);
         var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:"smooth",block:"nearest"});
       });
+    });
+    [].forEach.call(document.querySelectorAll(".stop-media[data-cover-gal]"),function(m){
+      function go(){
+        var k=m.dataset.coverGal;
+        renderGallery(k);
+        if(ACTIVITY_PHOTOS[k]&&ACTIVITY_PHOTOS[k].items.length){openLb(0);return}
+        var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:"smooth",block:"nearest"});
+      }
+      m.addEventListener("click",go);
+      m.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
     });
     galGrid.addEventListener("click",function(e){var btn=e.target.closest("button[data-idx]");if(btn)openLb(+btn.dataset.idx)});
     $("lb-prev").addEventListener("click",function(){openLb(curIdx-1)});
