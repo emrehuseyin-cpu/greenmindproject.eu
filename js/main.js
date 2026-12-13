@@ -59,7 +59,11 @@
   /* Add photos for each activity here after placing image files in images/activities/<folder>/
      Example entry: { src: "images/activities/a2-madeira/photo-1.jpg", caption: "Know-How Meeting in Madeira" } */
   var ACTIVITY_PHOTOS={
-    a2:{label:"A2 · Know-How Meeting (Madeira, 25–28 Dec 2025)",items:[]},
+    a2:{label:"A2 · Know-How Meeting (Madeira, 25–28 Dec 2025)",items:[
+      {src:"images/activities/a2-madeira/a2-madeira-group.jpg",caption:"GreenMind partners together at the A2 Know-How Meeting in Madeira"},
+      {src:"images/activities/a2-madeira/a2-madeira-discussion.jpg",caption:"Partner discussion on adult education practices and green philosophy methodologies"},
+      {src:"images/activities/a2-madeira/a2-madeira-planning.jpg",caption:"Working session on the project action plan and educational tools"}
+    ]},
     a3:{label:"A3 · Green Philosophy Training (Eskişehir, 19–24 May 2026)",items:[]},
     a4:{label:"A4 · Ecology & Climate Action Workshop (Madeira, 20–25 Dec 2026)",items:[]},
     a5:{label:"A5 · Final Meeting (Bonn, 20–23 Apr 2027)",items:[]}
@@ -93,7 +97,7 @@
       return;
     }
     galGrid.innerHTML=alb.items.map(function(p,idx){
-      return '<figure class="gal-item"><button type="button" data-idx="'+idx+'" aria-label="View photo: '+escHtml(p.caption||alb.label)+'"><img src="'+escHtml(p.src)+'" alt="'+escHtml(p.caption||alb.label)+'" loading="lazy"></button>'+(p.caption?'<figcaption>'+escHtml(p.caption)+'</figcaption>':'')+'</figure>';
+      return '<figure class="gal-item"><button type="button" data-idx="'+idx+'" aria-label="View photo: '+escHtml(p.caption||alb.label)+'"><img src="'+escHtml(p.src)+'" alt="'+escHtml(p.caption||alb.label)+'"></button>'+(p.caption?'<figcaption>'+escHtml(p.caption)+'</figcaption>':'')+'</figure>';
     }).join("");
   }
   function openLb(idx){
