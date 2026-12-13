@@ -140,40 +140,95 @@
     renderGallery("a2");
   }
 
-  /* ---------- history strip ---------- */
-  var IC={
-    drop:'<path d="M15 4c5 6 8 10 8 14a8 8 0 0 1-16 0c0-4 3-8 8-14z"/>',
-    target:'<circle cx="15" cy="15" r="11"/><circle cx="15" cy="15" r="6"/><circle cx="15" cy="15" r="1.5"/>',
-    sun:'<circle cx="15" cy="15" r="5"/><path d="M15 3v4M15 23v4M3 15h4M23 15h4M6.5 6.5l3 3M20.5 20.5l3 3M6.5 23.5l3-3M20.5 9.5l3-3"/>',
-    flask:'<path d="M12 4h6M13 4v8L6 24a1.5 1.5 0 0 0 1.4 2h15.2A1.5 1.5 0 0 0 24 24l-7-12V4M9.5 19h11"/>',
-    gear:'<circle cx="15" cy="15" r="4"/><circle cx="15" cy="15" r="9" stroke-dasharray="4.2 2.9"/>',
-    hill:'<path d="M3 24l8-13 5 7 4-5 7 11z"/>',
-    star:'<path d="M15 4l3.2 7 7.3.8-5.5 5 1.6 7.4L15 20.4 8.4 24.2 10 16.8l-5.5-5 7.3-.8z"/>',
-    coin:'<circle cx="15" cy="15" r="11"/><path d="M15 9v12M18 12c-1-2-6-2-6 .7 0 3 6 1.6 6 4.6 0 2.700-5 2.700-6 .7"/>',
-    heart:'<path d="M15 25s-10-6-10-14a5.500 5.500 0 0 1 10-3 5.500 5.500 0 0 1 10 3c0 8-10 14-10 14z"/>',
-    chart:'<path d="M5 25V17M12 25V12M19 25V8M26 25V4"/>',
-    factory:'<path d="M4 25V13l7 5v-5l7 5V6h6v19zM4 25h22"/>',
-    land:'<path d="M3 21c5-8 10-8 14-2 2-4 6-4 10 2M3 26h24"/><circle cx="22" cy="8" r="3"/>',
-    leaf:'<path d="M6 24c0-12 6-18 18-18 0 12-6 18-18 18zM6 24l10-10"/>',
-    scroll:'<path d="M8 5h14v17a3 3 0 0 1-3 3H8zM12 11h6M12 16h6"/><path d="M8 25a3 3 0 0 1-3-3v-2h3"/>'
+  /* ---------- history strip (33 cards across 6 periods from Learning Tool 1 PDF) ---------- */
+  var PERIODS=[
+    {id:"all",label:"All (33)",bg:"--mint",ctx:""},
+    {id:"ancient",label:"Ancient world",dates:"c. 600 BCE – 500 CE",bg:"--mint",ctx:"Farming city-states grow around the Mediterranean and in China. Thinkers begin to explain nature by reason instead of myth, and ask how a good human life fits into the order of the cosmos."},
+    {id:"medieval",label:"Middle Ages & Sci. Rev.",dates:"500 – 1700",bg:"--sky",ctx:"Christian and Islamic scholarship shapes ideas of creation. From 1500, new science, colonial trade and early capitalism turn nature into something to measure, control and use."},
+    {id:"enlightenment",label:"Enlightenment",dates:"1700 – 1800",bg:"--butter",ctx:"Reason, science and trade expand; farming and early industry grow and European empires spread. Thinkers debate progress, markets, rights and the limits of nature."},
+    {id:"industrial",label:"Industrial age",dates:"1800 – 1945",bg:"--peach",ctx:"Coal, factories and railways transform landscapes; cities grow fast while forests, rivers and species disappear. Responses range from critiques of capitalism to the first national parks and the new science of ecology."},
+    {id:"turn",label:"Environmental turn",dates:"1960 – 1978",bg:"--lilac",ctx:"Post-war growth, pesticides, oil spills and nuclear fears make pollution visible. The first Earth Day (1970) and the UN Stockholm Conference (1972) bring the environment into politics, and environmental ethics becomes an academic field."},
+    {id:"today",label:"1979 – today",dates:"1979 – today",bg:"--rose",ctx:"Climate change, biodiversity loss and global inequality move to the centre. The UN defines sustainable development, climate treaties follow, and some countries give nature legal rights."}
+  ];
+  var THEME_DOT={
+    Origins:"#1F6E49",Harmony:"#2F9163",Hierarchy:"#2B6CB0",Mastery:"#C05621",
+    Kinship:"#6B46C1",Limits:"#97750A",Rights:"#B83280",Milestones:"#4A5568"
   };
   var phil=[
-    ["Thales","c. 624–546 BC","Water is the source of everything. The first try at explaining nature from nature itself.","drop","--sky"],
-    ["Aristotle","384–322 BC","Every living thing has its own purpose. Humans sit inside an ordered nature.","target","--butter"],
-    ["Thomas Aquinas","1225–1274","Creation reflects the divine. People may use nature, but as stewards who answer for it.","sun","--peach"],
-    ["Francis Bacon","1561–1626","Knowledge is power over nature. Science should make nature serve human needs.","flask","--lilac"],
-    ["René Descartes","1596–1650","Animals are complex machines. Mind and matter are separate things.","gear","--rose"],
-    ["J.-J. Rousseau","1712–1778","Civilisation corrupts. A life closer to nature is freer and more honest.","hill","--mint"],
-    ["Adam Smith","1723–1790","Markets and self-interest create wealth. Nature appears mostly as land and resources.","coin","--butter"],
-    ["Immanuel Kant","1724–1804","Cruelty to animals is wrong mainly because it damages our own moral character.","star","--sky"],
-    ["Jeremy Bentham","1748–1832","The question is not whether animals can reason, but whether they can suffer.","heart","--rose"],
-    ["Thomas Malthus","1766–1834","Population grows faster than food supply. An early warning about natural limits.","chart","--peach"],
-    ["Karl Marx","1818–1883","Industrial capitalism breaks the exchange between society and the soil.","factory","--lilac"],
-    ["Aldo Leopold","1887–1948","The land ethic: people are plain members of a community of soils, waters, plants and animals.","land","--mint"],
-    ["Arne Næss","1912–2009","Deep ecology: every living being has value in itself, not only in its use to us.","leaf","--mint-deep"],
-    ["Roderick Nash","b. 1939","Moral rights have widened through history. Nature is the next step.","scroll","--butter"]
+    /* Panel 2 · Ancient world */
+    {p:"ancient",yr:"c. 624 – c. 546 BCE",name:"Thales of Miletus",role:"Miletus, Ionia (today Aydın, Türkiye) · natural philosopher",theme:"Origins",work:"no writings survive; known through Aristotle",text:"Looked for one natural first principle of all things and named water. Explaining nature by natural causes rather than gods marks the start of Western natural philosophy.",ask:"What do we gain, and lose, when we explain nature only by natural causes?"},
+    {p:"ancient",yr:"c. 535 – c. 475 BCE",name:"Heraclitus",role:"Ephesus, Ionia (today İzmir, Türkiye) · philosopher",theme:"Harmony",work:"fragments of “On Nature”",text:"Everything flows and changes, held together by a hidden order (logos) and a balance of opposites. Nature is a process, not a fixed thing.",ask:"If nature is always changing, what does it mean to protect it?"},
+    {p:"ancient",yr:"traditionally 6th c. BCE",name:"Laozi",role:"China · founding figure of Daoism",theme:"Harmony",work:"Tao Te Ching (Daodejing)",text:"Live in harmony with the Dao, the natural way of things, and act without forcing (wu wei). Simplicity and restraint bring balance.",ask:"Where do we force nature today, and what would “not forcing” look like?"},
+    {p:"ancient",yr:"384 – 322 BCE",name:"Aristotle",role:"Stagira, Greece; taught in Athens · philosopher, scientist",theme:"Hierarchy",work:"Politics; History of Animals",text:"Everything in nature has a purpose (telos). He ranked living things in a ladder, with plants for animals and animals for humans: an early root of human-centred thinking, and also of biology.",ask:"Is a “ladder of nature” helpful or harmful for how we treat other species?"},
+    {p:"ancient",yr:"c. 300 BCE – 180 CE",name:"The Stoics",role:"Zeno of Citium, Seneca, Marcus Aurelius · Greece and Rome",theme:"Harmony",work:"Seneca, Letters; Marcus Aurelius, Meditations",text:"The good life is a life in agreement with nature. Reason links each person to the whole cosmos; want little and accept what you cannot control.",ask:"Can Stoic self-control help us to consume less?"},
+    /* Panel 3 · Middle Ages & Scientific Revolution */
+    {p:"medieval",yr:"1098 – 1179",name:"Hildegard of Bingen",role:"Germany · abbess, healer, scholar",theme:"Kinship",work:"Physica; Scivias",text:"Saw a green life-force, viriditas (“greenness”), in plants, animals and people. Health of body and soul depends on balance with nature.",ask:"What makes a place feel “alive” to you?"},
+    {p:"medieval",yr:"1181/82 – 1226",name:"Francis of Assisi",role:"Italy · friar, founder of the Franciscans",theme:"Kinship",work:"Canticle of the Creatures (c. 1225)",text:"Called sun, wind, water and animals brother and sister: all creatures are one family. Named patron saint of ecology in 1979.",ask:"How would we act if we treated other species as relatives?"},
+    {p:"medieval",yr:"1225 – 1274",name:"Thomas Aquinas",role:"Italy · theologian, philosopher",theme:"Hierarchy",work:"Summa Theologiae",text:"Joined Aristotle with Christian theology. Creation is a good, ordered hierarchy; its variety shows God’s goodness, but lower beings exist for higher ones.",ask:"Does order in nature give humans rights, duties, or both?"},
+    {p:"medieval",yr:"1561 – 1626",name:"Francis Bacon",role:"England · philosopher, statesman",theme:"Mastery",work:"Novum Organum (1620)",text:"Science built on observation and experiment should give humans power over nature for human benefit. Knowledge becomes a tool of control.",ask:"Has science mainly given us power over nature, or understanding of it?"},
+    {p:"medieval",yr:"1596 – 1650",name:"René Descartes",role:"France · philosopher, mathematician",theme:"Mastery",work:"Discourse on the Method (1637)",text:"Split the world into thinking mind and mechanical matter; animals work like machines. Science could make humans “masters and possessors of nature”: the core of the mechanistic view.",ask:"What changes if we see nature as a machine?"},
+    {p:"medieval",yr:"1632 – 1677",name:"Baruch Spinoza",role:"Netherlands · philosopher",theme:"Harmony",work:"Ethics (1677)",text:"God and Nature are one and the same (“God or Nature”); humans are a part of nature, not above it. Later a key inspiration for Arne Næss’s deep ecology.",ask:"What changes if humans are part of nature rather than its owners?"},
+    /* Panel 4 · Enlightenment */
+    {p:"enlightenment",yr:"1712 – 1778",name:"Jean-Jacques Rousseau",role:"Geneva / France · philosopher, writer",theme:"Harmony",work:"Discourse on Inequality (1755); Emile (1762)",text:"Humans are good by nature but corrupted by property, luxury and society. Education should follow nature and direct experience.",ask:"Is “going back to nature” a solution or a romantic dream?"},
+    {p:"enlightenment",yr:"1723 – 1790",name:"Adam Smith",role:"Scotland · economist, moral philosopher",theme:"Mastery",work:"The Wealth of Nations (1776)",text:"Markets and the division of labour create wealth and growth. Land is a factor of production, so nature appears mainly as a resource.",ask:"Can markets value things that have no price, like clean air?"},
+    {p:"enlightenment",yr:"1724 – 1804",name:"Immanuel Kant",role:"Königsberg, Prussia · philosopher",theme:"Hierarchy",work:"Critique of Judgment (1790); Lectures on Ethics",text:"Only rational beings have moral worth. Cruelty to animals is wrong mainly because it makes people cruel to each other. He also valued beauty and the sublime in nature.",ask:"Is it enough to protect nature because it is good for humans?"},
+    {p:"enlightenment",yr:"1748 – 1832",name:"Jeremy Bentham",role:"England · philosopher, legal reformer",theme:"Rights",work:"Introduction to the Principles of Morals and Legislation (1789)",text:"The right act brings the greatest happiness. Moral concern should reach animals: what matters is not whether they can reason, but whether they can suffer.",ask:"Who belongs inside our moral circle?"},
+    {p:"enlightenment",yr:"1766 – 1834",name:"Thomas Malthus",role:"England · economist, cleric",theme:"Limits",work:"An Essay on the Principle of Population (1798)",text:"Population tends to grow faster than the food supply, so growth meets natural limits. An early and controversial voice on scarcity.",ask:"Are today’s limits about population, consumption, or both?"},
+    /* Panel 5 · Industrial age */
+    {p:"industrial",yr:"1817 – 1862",name:"Henry David Thoreau",role:"USA · writer, naturalist",theme:"Harmony",work:"Walden (1854); Walking (1862)",text:"Lived two years in a simple cabin at Walden Pond to live deliberately. Simple living and wild nature are needed for a free, healthy society.",ask:"What could you happily live without?"},
+    {p:"industrial",yr:"1818 – 1883",name:"Karl Marx",role:"Germany / England · philosopher, economist",theme:"Limits",work:"Capital, vol. 1 (1867)",text:"Capitalist farming and industry break the natural exchange of nutrients between soil and society: a “metabolic rift” that exhausts both workers and the land.",ask:"Are environmental and social justice the same struggle?"},
+    {p:"industrial",yr:"1834 – 1919",name:"Ernst Haeckel",role:"Germany · zoologist",theme:"Origins",work:"General Morphology of Organisms (1866)",text:"Coined the word “ecology” (from Greek oikos, house): the study of how organisms relate to their surroundings. Nature becomes a web of relationships.",ask:"Why might “ecology” and “economy” share the same root?"},
+    {p:"industrial",yr:"1838 – 1914",name:"John Muir",role:"Scotland / USA · naturalist, writer",theme:"Kinship",work:"My First Summer in the Sierra (1911)",text:"Wild places have spiritual value of their own and should be preserved, not only used wisely. Helped create Yosemite National Park and founded the Sierra Club (1892).",ask:"Should some places be left untouched by humans?"},
+    {p:"industrial",yr:"1887 – 1948",name:"Aldo Leopold",role:"USA · forester, ecologist",theme:"Kinship",work:"A Sand County Almanac (1949)",text:"The land ethic widens community to soils, waters, plants and animals. An action is right when it supports the integrity, stability and beauty of that community.",ask:"What would a land ethic mean for your town?"},
+    /* Panel 6 · The environmental turn */
+    {p:"turn",yr:"1962",name:"Rachel Carson",role:"USA · marine biologist, writer",theme:"Limits",work:"Silent Spring (1962)",text:"Showed how pesticides such as DDT poison food chains, birds and people. Harming nature harms us. The book sparked the modern environmental movement.",ask:"Whose warnings about nature do we hear today, and do we listen?"},
+    {p:"turn",yr:"1968 · 1974",name:"Garrett Hardin",role:"USA · ecologist",theme:"Limits",work:"“The Tragedy of the Commons” (1968); “Lifeboat Ethics” (1974)",text:"When everyone freely uses a shared resource, it is overused and ruined. His lifeboat thought experiment asks what rich nations owe others when resources are scarce.",ask:"How can we care for shared resources like the sea or the air?"},
+    {p:"turn",yr:"1972",name:"The Limits to Growth",role:"Club of Rome · D. and D. Meadows, J. Randers, W. Behrens",theme:"Limits",work:"The Limits to Growth (1972)",text:"Computer models showed that endless growth of population, industry and pollution on a finite planet leads to overshoot and decline.",ask:"Can economic growth ever be truly “green”?"},
+    {p:"turn",yr:"1972",name:"Christopher D. Stone",role:"USA · legal scholar (1937 – 2021)",theme:"Rights",work:"“Should Trees Have Standing?” (1972)",text:"Argued that forests, rivers and other natural objects should have legal rights and be represented in court, as companies are.",ask:"Should a river be able to go to court?"},
+    {p:"turn",yr:"1973",name:"Arne Næss",role:"Norway · philosopher (1912 – 2009)",theme:"Kinship",work:"“The Shallow and the Deep, Long-Range Ecology Movement” (1973)",text:"Founded deep ecology: all living beings have value in themselves. “Shallow” ecology fights pollution only for human welfare; deep ecology asks for a change in how we live.",ask:"Is fighting pollution enough?"},
+    {p:"turn",yr:"1975",name:"Peter Singer",role:"Australia · philosopher (born 1946)",theme:"Rights",work:"Animal Liberation (1975)",text:"Building on Bentham, argues that animal suffering counts equally and that ignoring it is “speciesism”. Changed debates on farming and diet.",ask:"Does what we eat have a moral side?"},
+    /* Panel 7 · Sustainability & rights of nature */
+    {p:"today",yr:"1979",name:"Hans Jonas",role:"Germany / USA · philosopher (1903 – 1993)",theme:"Limits",work:"The Imperative of Responsibility (1979)",text:"Modern technology has long-term effects, so ethics must include future generations: act so that real human life remains possible on Earth.",ask:"What do we owe people who are not yet born?"},
+    {p:"today",yr:"1977 · 2004",name:"Wangari Maathai",role:"Kenya · biologist, activist (1940 – 2011)",theme:"Rights",work:"Green Belt Movement (1977); Nobel Peace Prize (2004)",text:"Linked tree planting with women’s rights, democracy and peace. Her movement has planted millions of trees across Kenya.",ask:"How are caring for nature and human rights connected?"},
+    {p:"today",yr:"1987",name:"Brundtland Report",role:"UN World Commission on Environment and Development",theme:"Limits",work:"Our Common Future (1987)",text:"Defined sustainable development as meeting today’s needs without harming the ability of future generations to meet theirs.",ask:"Is “sustainable development” a contradiction?"},
+    {p:"today",yr:"1989",name:"Roderick Nash",role:"USA · historian (born 1939)",theme:"Rights",work:"Wilderness and the American Mind (1967); The Rights of Nature (1989)",text:"Traced how rights have widened through history, from some humans to all humans, then to animals and nature. Environmental ethics as the next step.",ask:"Will rights for nature seem as obvious in 100 years as human rights do now?"},
+    {p:"today",yr:"1993",name:"Val Plumwood",role:"Australia · philosopher (1939 – 2008)",theme:"Kinship",work:"Feminism and the Mastery of Nature (1993)",text:"Ecofeminism: the same splits (reason/nature, man/woman, human/animal) that justify domination of women also justify domination of nature.",ask:"Which “either–or” ways of thinking shape how we see nature?"},
+    {p:"today",yr:"1992 – 2015",name:"Global milestones",role:"Rio, Quito, Paris, New York, Rome",theme:"Milestones",work:"Rio Earth Summit (1992); Paris Agreement and UN SDGs (2015)",text:"Rio (1992) puts sustainability on the world stage. Ecuador writes the rights of nature into its constitution (2008). In 2015 come the Paris Agreement, the SDGs and Laudato si’.",ask:"Which of these milestones matters most for your country?"}
   ];
-  $("strip").innerHTML=phil.map(function(p){return '<article class="ph" style="background:var('+p[4]+')"><div class="med"><svg viewBox="0 0 30 30">'+IC[p[3]]+'</svg></div><span class="yr">'+p[1]+'</span><h3>'+p[0]+'</h3><p>'+p[2]+'</p></article>'}).join("");
+  var periodMap={};PERIODS.forEach(function(p){periodMap[p.id]=p});
+  var spWrap=$("strip-periods"),spCtx=$("strip-ctx"),stripEl=$("strip"),curPeriod="all";
+  function renderStrip(pid){
+    curPeriod=pid;
+    var items=pid==="all"?phil:phil.filter(function(x){return x.p===pid});
+    if(spWrap){
+      [].forEach.call(spWrap.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.dataset.pid===pid)});
+    }
+    if(spCtx){
+      var info=periodMap[pid];
+      if(info&&info.ctx){spCtx.innerHTML="<b>"+escHtml(info.label+" · "+info.dates)+" — What was happening:</b> "+escHtml(info.ctx);spCtx.hidden=false}
+      else{spCtx.hidden=true}
+    }
+    stripEl.innerHTML=items.map(function(x){
+      var bg=(periodMap[x.p]&&periodMap[x.p].bg)||"--mint";
+      var dot=THEME_DOT[x.theme]||"#1F6E49";
+      return '<article class="ph" style="background:var('+bg+')">'+
+        '<div class="ph-top"><span class="yr">'+escHtml(x.yr)+'</span><span class="ph-theme"><i style="background:'+dot+'"></i>'+escHtml(x.theme)+'</span></div>'+
+        '<h3>'+escHtml(x.name)+'</h3>'+
+        '<span class="ph-role">'+escHtml(x.role)+'</span>'+
+        '<span class="ph-work"><b>Key work:</b> '+escHtml(x.work)+'</span>'+
+        '<p>'+escHtml(x.text)+'</p>'+
+        '<div class="ph-ask"><b>Ask:</b> '+escHtml(x.ask)+'</div>'+
+      '</article>';
+    }).join("");
+    stripEl.scrollLeft=0;
+  }
+  if(spWrap){
+    spWrap.innerHTML=PERIODS.map(function(p){
+      return '<button type="button" data-pid="'+p.id+'" aria-pressed="'+(p.id==="all"?"true":"false")+'">'+escHtml(p.label)+'</button>';
+    }).join("");
+    spWrap.addEventListener("click",function(e){var b=e.target.closest("button[data-pid]");if(b)renderStrip(b.dataset.pid)});
+  }
+  renderStrip("all");
 
   /* ---------- ecology wheel ---------- */
   var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
