@@ -230,39 +230,6 @@
   }
   renderStrip("all");
 
-  /* ---------- ecology wheel ---------- */
-  var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  var MC=["--sky","--sky","--mint","--rose","--mint","--butter","--butter","--butter","--peach","--peach","--peach","--sky"];
-  var days={
-    0:[["26","World Environmental Education Day","What should every adult know about the place they live?"]],
-    1:[["2","World Wetlands Day","Does a swamp have value if no one ever visits it?"]],
-    2:[["3","World Wildlife Day","Do wild animals have rights, or only interests?"],["21","International Day of Forests","Who owns a forest: its owner, its town, or no one?"],["22","World Water Day","Should water ever be sold for profit?"]],
-    3:[["22","Earth Day","If Earth could speak, what would it ask of us?"]],
-    4:[["22","International Day for Biological Diversity","Is losing a species we never knew still a loss?"]],
-    5:[["5","World Environment Day","Whose responsibility is a clean environment?"],["8","World Oceans Day","Can something with no borders be protected by nations?"],["17","Desertification and Drought Day","Who pays when land stops giving?"]],
-    6:[["3","International Plastic Bag Free Day","Is convenience a good enough reason?"]],
-    7:[["All month","Summer reading","Read one chapter of Leopold or Næss and discuss it with a friend."]],
-    8:[["16","International Day for the Preservation of the Ozone Layer","What does the ozone success teach us about cooperation?"]],
-    9:[["16","World Food Day","Is wasting food a moral failure?"]],
-    10:[["6","Day for Preventing the Exploitation of the Environment in War","Is nature a victim of war?"]],
-    11:[["5","World Soil Day","Can we owe something to the ground under our feet?"],["11","International Mountain Day","Why do mountains make people stop and think?"],["20–25","GreenMind A4 Workshop in Madeira","Climate justice, rights of nature and collaborative tool testing."]]
-  };
-  var wheel=$("wheel"),C=170;
-  function pt(r,a){var x=a*Math.PI/180;return (C+r*Math.cos(x)).toFixed(1)+" "+(C+r*Math.sin(x)).toFixed(1)}
-  var segs="";
-  for(var mi=0;mi<12;mi++){var a0=mi*30-90+1,a1=mi*30-60-1,mid=mi*30-75;
-    segs+='<g class="seg" data-m="'+mi+'" role="button" tabindex="0" aria-label="'+MN[mi]+'"><path fill="var('+MC[mi]+')" d="M'+pt(160,a0)+'A160 160 0 0 1 '+pt(160,a1)+'L'+pt(84,a1)+'A84 84 0 0 0 '+pt(84,a0)+'Z"/><text x="'+pt(122,mid).split(" ")[0]+'" y="'+pt(122,mid).split(" ")[1]+'">'+MN[mi].slice(0,3)+'</text></g>';}
-  wheel.innerHTML=segs+'<circle cx="170" cy="170" r="74" fill="var(--bg)"/><text class="ctr2" x="170" y="150">MONTH</text><text class="ctr" id="wctr" x="170" y="176"></text>';
-  function showMonth(i){
-    [].forEach.call(wheel.querySelectorAll(".seg"),function(g){g.classList.toggle("on",+g.dataset.m===i)});
-    $("wctr").textContent=MN[i];
-    $("days").innerHTML=days[i].map(function(d){return '<li><span class="d">'+d[0]+'</span><div><b>'+d[1]+'</b><small>'+d[2]+'</small></div></li>'}).join("");
-  }
-  function pick(e){var g=e.target.closest(".seg");if(g)showMonth(+g.dataset.m)}
-  wheel.addEventListener("click",pick);
-  wheel.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}});
-  showMonth(new Date().getMonth());
-
   /* ---------- ecosystem pyramid ---------- */
   var LY=[["Apex predators","eagles, wolves, sharks",30,"--rose"],["Secondary consumers","frogs, songbirds, small fish",54,"--peach"],["Primary consumers","insects, rabbits, zooplankton",77,"--butter"],["Producers","plants, algae, phytoplankton",100,"--mint-deep"]];
   var PR=[
