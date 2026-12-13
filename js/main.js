@@ -52,8 +52,67 @@
   }
 
   /* ---------- tabs ---------- */
-  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  var tabs=[].slice.call(document.querySelectorAll('#toolkit [role="tab"]'));
   tabs.forEach(function(t){t.addEventListener("click",function(){tabs.forEach(function(o){o.setAttribute("aria-selected",o===t);$(o.getAttribute("aria-controls")).hidden=o!==t})})});
+
+  /* ---------- activity photo gallery ---------- */
+  /* Add photos for each activity here after placing image files in images/activities/<folder>/
+     Example entry: { src: "images/activities/a2-madeira/photo-1.jpg", caption: "Know-How Meeting in Madeira" } */
+  var ACTIVITY_PHOTOS={
+    a2:{label:"A2 · Know-How Meeting (Madeira, 25–28 Dec 2025)",items:[]},
+    a3:{label:"A3 · Green Philosophy Training (Eskişehir, 19–24 May 2026)",items:[]},
+    a4:{label:"A4 · Ecology & Climate Action Workshop (Madeira, 20–25 Dec 2026)",items:[]},
+    a5:{label:"A5 · Final Meeting (Bonn, 20–23 Apr 2027)",items:[]}
+  };
+  var galGrid=$("gal-grid"),galSub=$("gal-sub"),galTabs=[].slice.call(document.querySelectorAll("#gal-tabs button"));
+  var lb=$("lightbox"),lbImg=$("lb-img"),lbCap=$("lb-cap"),curAlbum="a2",curIdx=0;
+  var camSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  Object.keys(ACTIVITY_PHOTOS).forEach(function(k){var c=$("cnt-"+k);if(c)c.textContent="("+ACTIVITY_PHOTOS[k].items.length+")"});
+  function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function renderGallery(key){
+    curAlbum=key;
+    var alb=ACTIVITY_PHOTOS[key];if(!alb||!galGrid)return;
+    galTabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.gal===key)});
+    if(galSub)galSub.textContent=alb.label;
+    if(!alb.items.length){
+      galGrid.innerHTML=[1,2,3].map(function(n){
+        return '<div class="gal-slot">'+camSvg+'<b>Photo slot '+n+'</b><span>Photos coming soon</span></div>';
+      }).join("");
+      return;
+    }
+    galGrid.innerHTML=alb.items.map(function(p,idx){
+      return '<figure class="gal-item"><button type="button" data-idx="'+idx+'" aria-label="View photo: '+escHtml(p.caption||alb.label)+'"><img src="'+escHtml(p.src)+'" alt="'+escHtml(p.caption||alb.label)+'" loading="lazy"></button>'+(p.caption?'<figcaption>'+escHtml(p.caption)+'</figcaption>':'')+'</figure>';
+    }).join("");
+  }
+  function openLb(idx){
+    var items=ACTIVITY_PHOTOS[curAlbum].items;if(!items.length||!lb)return;
+    curIdx=(idx+items.length)%items.length;
+    lbImg.src=items[curIdx].src;
+    lbImg.alt=items[curIdx].caption||ACTIVITY_PHOTOS[curAlbum].label;
+    lbCap.textContent=items[curIdx].caption||ACTIVITY_PHOTOS[curAlbum].label;
+    lb.hidden=false;
+  }
+  if(galGrid){
+    galTabs.forEach(function(b){b.addEventListener("click",function(){renderGallery(b.dataset.gal)})});
+    [].forEach.call(document.querySelectorAll(".stop-gal-btn"),function(b){
+      b.addEventListener("click",function(){
+        renderGallery(b.dataset.gal);
+        var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:"smooth",block:"nearest"});
+      });
+    });
+    galGrid.addEventListener("click",function(e){var btn=e.target.closest("button[data-idx]");if(btn)openLb(+btn.dataset.idx)});
+    $("lb-prev").addEventListener("click",function(){openLb(curIdx-1)});
+    $("lb-next").addEventListener("click",function(){openLb(curIdx+1)});
+    $("lb-close").addEventListener("click",function(){lb.hidden=true});
+    lb.addEventListener("click",function(e){if(e.target===lb)lb.hidden=true});
+    document.addEventListener("keydown",function(e){
+      if(lb.hidden)return;
+      if(e.key==="Escape")lb.hidden=true;
+      if(e.key==="ArrowLeft")openLb(curIdx-1);
+      if(e.key==="ArrowRight")openLb(curIdx+1);
+    });
+    renderGallery("a2");
+  }
 
   /* ---------- history strip ---------- */
   var IC={
