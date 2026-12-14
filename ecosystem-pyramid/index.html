@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GreenMind Ecosystem Pyramid · Interactive Learning Tool 3</title>
+<meta name="description" content="An interactive Erasmus+ learning tool showing how human actions affect different species across three European ecosystems: Germany, Madeira and Türkiye.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<style>
+:root{
+  color-scheme: light dark;
+  --paper: light-dark(#F5FBF6, #111A1F);
+  --card: light-dark(#FFFFFF, #18252B);
+  --surface: light-dark(#F5FBF6, #132026);
+  --ink: light-dark(#1F342B, #E6F0E9);
+  --muted: light-dark(#52675C, #A0B5AA);
+  --line: light-dark(#D3E4D7, #293B3D);
+  --leaf: light-dark(#2F9163, #6FCB9B);
+  --deep-leaf: light-dark(#1F6E49, #8FDDB1);
+  --mint: light-dark(#D6F0DD, #1C3A30);
+  --deep-mint: light-dark(#A8DBB8, #2D6B50);
+  --sky: light-dark(#D5EAF7, #1B3145);
+  --lilac: light-dark(#E3DBF6, #2F2A4B);
+  --rose: light-dark(#F8D0DA, #48293A);
+  --peach: light-dark(#FCDCCB, #4A3228);
+  --butter: light-dark(#FBEFBC, #463E1F);
+  --sun: light-dark(#FBD77A, #C9A646);
+  --soil: light-dark(#E9DDCB, #3A3228);
+  --thriving: #2F9163;
+  --stressed: #D9A21E;
+  --endangered: #D9692B;
+  --collapsing: #C0392B;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wrap: 1240px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.55;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;margin:0;line-height:1.12;text-wrap:balance}
+h1 em,h2 em{font-style:italic;color:var(--deep-leaf);font-weight:600}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:8px}
+
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:clamp(14px,3vw,28px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.2vw,24px)}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--deep-leaf)}
+
+/* ---------- Top Bar (mandatory EU top-left white tab + GreenMind top-right) ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:var(--wrap);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px clamp(14px,3vw,28px) 8px 0;
+}
+.eu-tab{
+  background:#FFFFFF;
+  padding:8px 16px 8px clamp(14px,3vw,24px);
+  border-radius:0 14px 14px 0;
+  border:1px solid #D3E4D7;border-left:0;
+  display:inline-flex;align-items:center;gap:10px;
+  flex:none;
+}
+.eu-tab svg{width:46px;height:31px;flex:none;display:block}
+.eu-text{
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:700;font-size:12px;line-height:1.2;
+  color:#003399;white-space:nowrap;
+}
+.gm-brand{
+  display:inline-flex;align-items:center;gap:9px;
+  text-decoration:none;color:var(--ink);
+  font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.01em;
+}
+.gm-brand em{font-style:italic;color:var(--deep-leaf);font-weight:600}
+.gm-brand svg{width:30px;height:30px;flex:none}
+
+/* ---------- Hero ---------- */
+.hero{padding:28px 0 22px}
+.hero h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.02em;margin-top:6px}
+.hero .lede{color:var(--muted);font-size:clamp(16px,1.8vw,18px);max-width:64ch;margin-top:8px}
+
+/* ---------- Main 2-column tool ---------- */
+.tool-grid{display:grid;grid-template-columns:1.28fr .92fr;gap:20px;align-items:start}
+
+/* Ecosystem tabs */
+.eco-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.eco-tabs button{
+  min-height:44px;padding:8px 16px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface);
+  font-size:14.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.eco-tabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.eco-tabs button:hover{border-color:var(--ink)}
+.eco-tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Biodiversity index */
+.bio-box{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:14px;
+}
+.bio-left{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bio-num{font-family:var(--display);font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.bio-meta{display:flex;flex-direction:column;gap:2px}
+.bio-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bio-status{font-size:15px;font-weight:700}
+.bio-bar-wrap{flex:1;min-width:160px;max-width:300px}
+.bio-track{height:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bio-fill{height:100%;border-radius:999px;transition:width .35s ease,background-color .35s ease}
+
+/* Sun energy strip */
+.sun-line{
+  display:flex;align-items:center;gap:10px;
+  background:var(--butter);color:var(--ink);
+  border-radius:12px;padding:9px 14px;margin-bottom:14px;
+  font-size:13.5px;font-weight:500;
+}
+.sun-line svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Stepped pyramid */
+.pyramid{display:flex;flex-direction:column;align-items:center;gap:10px}
+.tier{
+  border-radius:16px;padding:12px 14px;
+  border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);
+  transition:width .25s ease;
+}
+.tier.l3{width:52%;background:var(--rose)}
+.tier.l2{width:70%;background:var(--lilac)}
+.tier.l1{width:86%;background:var(--sky)}
+.tier.l0{width:100%;background:var(--mint)}
+.tier.ld{width:100%;background:var(--soil)}
+.tier-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tier-head b{font-family:var(--display);font-size:15.5px}
+.tier-energy{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sp-chip{
+  min-height:44px;min-width:128px;flex:1 1 136px;max-width:210px;
+  background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);
+  border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;
+  transition:opacity .35s ease,transform .15s ease,box-shadow .15s ease,border-color .15s ease;
+}
+.sp-chip:hover{transform:translateY(-2px);border-color:var(--ink)}
+.sp-chip[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+.sp-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.sp-name{font-size:13px;font-weight:700;line-height:1.2;color:var(--ink)}
+.sp-score{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.sp-sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.sp-bar{height:5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:2px}
+.sp-bar i{display:block;height:100%;border-radius:999px;transition:width .35s ease,background-color .35s ease}
+
+/* Legend */
+.legend{
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--muted);
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+/* ---------- Right Controls Panel ---------- */
+.ctrl-block + .ctrl-block{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.ctrl-title{font-family:var(--display);font-size:18px;margin-bottom:10px}
+
+.scenarios{display:flex;flex-wrap:wrap;gap:7px}
+.sc-btn{
+  min-height:44px;padding:7px 13px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface);
+  font-size:13.5px;font-weight:700;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.sc-btn:hover{border-color:var(--ink)}
+.sc-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.sliders{display:flex;flex-direction:column;gap:12px}
+.sl-row{display:flex;flex-direction:column;gap:4px}
+.sl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.sl-head label{font-weight:700;cursor:pointer}
+.sl-val{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--deep-leaf);min-width:34px;text-align:right}
+.sl-row input[type="range"]{
+  width:100%;height:44px;margin:-10px 0;cursor:pointer;
+  accent-color:var(--leaf);
+}
+
+.actions{display:flex;flex-direction:column;gap:8px}
+.act-lbl{
+  min-height:44px;display:flex;align-items:center;gap:10px;
+  padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface);cursor:pointer;font-size:14px;
+  transition:background .15s,border-color .15s;
+}
+.act-lbl:hover{border-color:var(--ink)}
+.act-lbl.on{background:var(--mint);border-color:var(--leaf)}
+.act-lbl input{width:20px;height:20px;accent-color:var(--leaf);flex:none;cursor:pointer}
+.act-lbl span{display:flex;flex-direction:column;line-height:1.3}
+.act-lbl b{font-size:14px}
+.act-lbl small{font-size:12px;color:var(--muted)}
+
+/* ---------- Two panels below the tool ---------- */
+.below-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start}
+.explain-body{display:flex;flex-direction:column;gap:10px;margin-top:12px;font-size:15px;color:var(--ink)}
+.explain-body p{line-height:1.55}
+.think-box{
+  margin-top:6px;background:var(--mint);border:1px solid color-mix(in srgb,var(--leaf) 35%,transparent);
+  border-radius:14px;padding:12px 15px;font-size:14.5px;color:var(--ink);
+}
+.think-box b{color:var(--deep-leaf)}
+
+.sp-detail-empty{margin-top:12px;padding:14px;border-radius:12px;background:var(--surface);border:1px dashed var(--line);color:var(--muted);font-size:14.5px}
+.sp-detail-card{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.sp-det-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sp-det-head h3{font-size:21px}
+.sp-det-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.sp-det-meta div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.sp-det-meta span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--deep-leaf);margin-bottom:2px}
+.sp-fact{background:var(--butter);border-radius:12px;padding:10px 13px;font-size:14px}
+
+.lvl-bars{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.lvl-bars h4{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.lb-row{display:grid;grid-template-columns:126px 1fr 40px;gap:10px;align-items:center;font-size:13.5px}
+.lb-track{height:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lb-fill{height:100%;border-radius:999px;transition:width .35s ease,background-color .35s ease}
+.lb-num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- Educational sections ---------- */
+.sec{padding:44px 0 0}
+.sec-head{margin-bottom:20px;display:flex;flex-direction:column;gap:6px}
+.sec-head h2{font-size:clamp(24px,3.4vw,36px)}
+.sec-head p{color:var(--muted);max-width:68ch}
+
+/* How an ecosystem pyramid works */
+.how-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center}
+.how-text{display:flex;flex-direction:column;gap:12px;font-size:15.5px;color:var(--muted)}
+.how-text b{color:var(--ink)}
+.how-note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--leaf);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink)}
+.energy-graphic{display:flex;flex-direction:column;align-items:center;gap:8px}
+.eg-bar{
+  border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:14px;font-weight:700;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);
+}
+.eg-bar span{font-weight:500;font-size:13px;color:var(--muted)}
+
+/* Pressure & thinker cards */
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.p-card{display:flex;flex-direction:column;gap:10px}
+.p-card-head{display:flex;align-items:center;gap:10px}
+.p-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.p-ico svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.p-card h3{font-size:18px}
+.p-card p{font-size:14.5px;color:var(--muted)}
+.p-thinker{font-size:13.5px;color:var(--ink)}
+.p-thinker b{color:var(--deep-leaf)}
+.p-ask{margin-top:auto;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.p-ask b{color:var(--deep-leaf)}
+
+/* Workshop cards */
+.w-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.w-card{display:flex;flex-direction:column;gap:8px}
+.w-time{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--deep-leaf)}
+.w-card h3{font-size:19px}
+.w-card p{font-size:15px;color:var(--muted)}
+
+/* ---------- Mandatory white EU & partner footer ---------- */
+footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3E4D7;padding:26px 0}
+.foot-inner{
+  max-width:var(--wrap);margin:0 auto;padding-inline:clamp(14px,3vw,28px);
+  display:flex;flex-wrap:wrap;align-items:center;gap:22px 28px;
+}
+.foot-logos{display:flex;flex-wrap:wrap;align-items:center;gap:22px;flex:none}
+.foot-logos img{height:40px;width:auto;max-width:140px;object-fit:contain}
+.foot-logos img.ram{height:48px}
+.foot-disc{flex:1;min-width:260px;font-size:12.5px;line-height:1.5;color:#52675C}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .tool-grid,.below-grid,.how-grid{grid-template-columns:1fr}
+  .p-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:680px){
+  .tier.l3,.tier.l2,.tier.l1,.tier.l0,.tier.ld{width:100%}
+  .p-grid,.w-grid,.sp-det-meta{grid-template-columns:1fr}
+  .eg-bar{width:100%!important}
+  .eu-tab{padding:6px 10px}
+  .eu-tab svg{width:36px;height:24px}
+  .eu-text{font-size:10.5px}
+  .gm-brand{font-size:18px}
+  .gm-brand svg{width:24px;height:24px}
+  .lb-row{grid-template-columns:108px 1fr 36px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="eu-tab" role="img" aria-label="Co-funded by the European Union">
+      <svg viewBox="0 0 810 540" aria-hidden="true">
+        <rect width="810" height="540" fill="#003399"/>
+        <path fill="#FFCC00" d="M585.0 240.0L591.7 260.7L613.5 260.7L595.9 273.5L602.6 294.3L585.0 281.5L567.4 294.3L574.1 273.5L556.5 260.7L578.3 260.7ZM560.9 330.0L567.6 350.7L589.4 350.7L571.8 363.5L578.5 384.3L560.9 371.5L543.3 384.3L550.0 363.5L532.4 350.7L554.1 350.7ZM495.0 395.9L501.7 416.6L523.5 416.6L505.9 429.4L512.6 450.2L495.0 437.3L477.4 450.2L484.1 429.4L466.5 416.6L488.3 416.6ZM405.0 420.0L411.7 440.7L433.5 440.7L415.9 453.5L422.6 474.3L405.0 461.5L387.4 474.3L394.1 453.5L376.5 440.7L398.3 440.7ZM315.0 395.9L321.7 416.6L343.5 416.6L325.9 429.4L332.6 450.2L315.0 437.3L297.4 450.2L304.1 429.4L286.5 416.6L308.3 416.6ZM249.1 330.0L255.9 350.7L277.6 350.7L260.0 363.5L266.7 384.3L249.1 371.5L231.5 384.3L238.2 363.5L220.6 350.7L242.4 350.7ZM225.0 240.0L231.7 260.7L253.5 260.7L235.9 273.5L242.6 294.3L225.0 281.5L207.4 294.3L214.1 273.5L196.5 260.7L218.3 260.7ZM249.1 150.0L255.9 170.7L277.6 170.7L260.0 183.5L266.7 204.3L249.1 191.5L231.5 204.3L238.2 183.5L220.6 170.7L242.4 170.7ZM315.0 84.1L321.7 104.8L343.5 104.8L325.9 117.7L332.6 138.4L315.0 125.6L297.4 138.4L304.1 117.7L286.5 104.8L308.3 104.8ZM405.0 60.0L411.7 80.7L433.5 80.7L415.9 93.5L422.6 114.3L405.0 101.5L387.4 114.3L394.1 93.5L376.5 80.7L398.3 80.7ZM495.0 84.1L501.7 104.8L523.5 104.8L505.9 117.7L512.6 138.4L495.0 125.6L477.4 138.4L484.1 117.7L466.5 104.8L488.3 104.8ZM560.9 150.0L567.6 170.7L589.4 170.7L571.8 183.5L578.5 204.3L560.9 191.5L543.3 204.3L550.0 183.5L532.4 170.7L554.1 170.7Z"/>
+      </svg>
+      <span class="eu-text">Co-funded by<br>the European Union</span>
+    </div>
+    <a class="gm-brand" href="../" aria-label="GreenMind home">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="19" cy="16" r="14" fill="var(--deep-mint)"/>
+        <circle cx="7" cy="30" r="3.4" fill="var(--deep-mint)"/>
+        <circle cx="3" cy="34.5" r="1.6" fill="var(--deep-mint)"/>
+        <path d="M12 22c0-8 5-12 14-12 0 8-5 12-14 12zM12 22l8-7" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Green<em>Mind</em></span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">GreenMind Learning Tool 3 · Erasmus+ KA210-ADU</p>
+    <h1>Ecosystem <em>Pyramid</em></h1>
+    <p class="lede">An interactive tool showing how human actions affect different species across a German forest, the Atlantic waters around Madeira, and an Anatolian steppe and wetland.</p>
+  </section>
+
+  <section class="tool-grid" aria-label="Interactive ecosystem pyramid simulator">
+    <div class="card">
+      <div class="eco-tabs" id="eco-tabs" role="tablist" aria-label="Choose an ecosystem"></div>
+
+      <div class="bio-box">
+        <div class="bio-left">
+          <div class="bio-num" id="bio-num">0</div>
+          <div class="bio-meta">
+            <span class="bio-label">Biodiversity index</span>
+            <span class="bio-status" id="bio-status">—</span>
+          </div>
+        </div>
+        <div class="bio-bar-wrap">
+          <div class="bio-track" role="progressbar" id="bio-prog" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Biodiversity index">
+            <div class="bio-fill" id="bio-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sun-line">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+        <span>Sunlight feeds the producers; only about 10% of the energy passes up to each next level</span>
+      </div>
+
+      <div class="pyramid" id="pyramid"></div>
+
+      <div class="legend" aria-label="Species health status legend">
+        <span><i style="background:var(--thriving)"></i>Thriving 75+</span>
+        <span><i style="background:var(--stressed)"></i>Stressed 50–74</span>
+        <span><i style="background:var(--endangered)"></i>Endangered 25–49</span>
+        <span><i style="background:var(--collapsing)"></i>Collapsing under 25</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctrl-block">
+        <h2 class="ctrl-title">Scenarios</h2>
+        <div class="scenarios" id="scenarios" role="group" aria-label="Preset scenarios"></div>
+      </div>
+
+      <div class="ctrl-block">
+        <h2 class="ctrl-title">Human pressures</h2>
+        <div class="sliders" id="sliders"></div>
+      </div>
+
+      <div class="ctrl-block">
+        <h2 class="ctrl-title">Protective actions</h2>
+        <div class="actions" id="actions"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="below-grid" aria-label="Live explanation and species details">
+    <div class="card" aria-live="polite" aria-atomic="true">
+      <h2 class="ctrl-title">What is happening</h2>
+      <div class="explain-body" id="explain"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="ctrl-title">Species detail</h2>
+      <div id="species-detail"></div>
+      <div class="lvl-bars" id="level-bars"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="sec-head">
+      <p class="eyebrow">Ecology basics</p>
+      <h2 id="how-h">How an ecosystem <em>pyramid</em> works</h2>
+    </div>
+    <div class="card how-grid">
+      <div class="how-text">
+        <p>Every ecosystem starts with <b>producers</b> — trees, grasses, wildflowers, reeds, seaweeds and microscopic phytoplankton — turning sunlight, water and nutrients into living energy.</p>
+        <p>When a plant-eater eats a plant, only about <b>10% of the energy</b> is stored in its body; the rest is used for movement, warmth and life. The same 10% rule applies at every step up the pyramid, which is why top predators always need large areas and healthy lower levels to survive.</p>
+        <p><b>Decomposers</b> — fungi, earthworms, dung beetles, crabs and bacteria — close the circle by breaking down dead matter and returning nutrients to the soil and water.</p>
+        <p class="how-note">The model in this tool is simplified for teaching: it shows directions and links between species, not exact scientific predictions.</p>
+      </div>
+      <div class="energy-graphic" aria-label="10 percent energy pyramid levels">
+        <div class="eg-bar" style="width:46%;background:var(--rose)"><b>Top predators</b><span>10 energy units</span></div>
+        <div class="eg-bar" style="width:64%;background:var(--lilac)"><b>Predators</b><span>100 energy units</span></div>
+        <div class="eg-bar" style="width:82%;background:var(--sky)"><b>Plant-eaters</b><span>1,000 energy units</span></div>
+        <div class="eg-bar" style="width:100%;background:var(--mint)"><b>Producers</b><span>10,000 energy units</span></div>
+        <div class="eg-bar" style="width:100%;background:var(--soil)"><b>Decomposers</b><span>recycle nutrients</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="press-h">
+    <div class="sec-head">
+      <p class="eyebrow">Green philosophy</p>
+      <h2 id="press-h">Human pressures, and the <em>thinkers</em> who named them</h2>
+      <p>Each slider in the pyramid connects a physical ecological pressure to a philosophical question for adult learners.</p>
+    </div>
+    <div class="p-grid" id="pressure-cards"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="work-h">
+    <div class="sec-head">
+      <p class="eyebrow">Facilitation guide</p>
+      <h2 id="work-h">Using the pyramid in a <em>workshop</em></h2>
+      <p>Four ready-to-run activities for adult education sessions on screens and projectors.</p>
+    </div>
+    <div class="w-grid">
+      <article class="card w-card">
+        <span class="w-time">Activity 1 · About 20 minutes</span>
+        <h3>1 · Predict, then test</h3>
+        <p>Before moving a slider, the group predicts which species will suffer first, then tests it and discusses the surprises.</p>
+      </article>
+      <article class="card w-card">
+        <span class="w-time">Activity 2 · About 30 minutes</span>
+        <h3>2 · Three ecosystems, three countries</h3>
+        <p>Compare the German forest, the Atlantic around Madeira and the Anatolian steppe and wetland under the same scenario. Which is most fragile, and why?</p>
+      </article>
+      <article class="card w-card">
+        <span class="w-time">Activity 3 · About 30 minutes</span>
+        <h3>3 · Repair the pyramid</h3>
+        <p>Start from “Everything at once”. Teams use as few protective actions and reductions as possible to bring the index above 75, then present their plan.</p>
+      </article>
+      <article class="card w-card">
+        <span class="w-time">Activity 4 · About 30 minutes</span>
+        <h3>4 · Inquiry circle</h3>
+        <p>Does a species matter only because others depend on it, or does it have value in itself? Link the answers to the five views of environmental ethics on the History of Environmental Philosophy Strip.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-logos" aria-label="Partner organisations">
+      <img src="assets/gyu.png" alt="GreenYOUnion e.V.">
+      <img class="ram" src="assets/ram.png" alt="Associação Ramifica">
+      <img src="assets/mda.png" alt="Modern Gelişim Derneği">
+    </div>
+    <p class="foot-disc">Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the Nationale Agentur Bildung für Europa beim Bundesinstitut für Berufsbildung (NA beim BIBB). Neither the European Union nor the granting authority can be held responsible for them. · GreenMind: Philosophical Approaches to Sustainability · Project no. 2025-1-DE02-KA210-ADU-000364296</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================================
+   * EDITABLE DATA: PRESSURES, PROTECTIVE ACTIONS, ECOSYSTEMS, SCENARIOS
+   * ========================================================================= */
+  var PRESSURES = [
+    { key: "pest", name: "Pesticides and fertilisers", color: "--rose",
+      desc: "Poison insects and wash into rivers; toxins build up in predators higher up the chain.",
+      thinker: "Rachel Carson", work: "Silent Spring (1962)",
+      question: "If a spray kills pests, who else pays the price?",
+      icon: '<path d="M12 3v4M9 7h6l2 5v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l2-5zM7 14h10"/>' },
+    { key: "hab", name: "Habitat loss", color: "--peach",
+      desc: "Forests, wetlands and grasslands turned into fields, roads and buildings leave species nowhere to live.",
+      thinker: "Aldo Leopold", work: "A Sand County Almanac (1949)",
+      question: "Is land a commodity we own, or a community we belong to?",
+      icon: '<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/>' },
+    { key: "clim", name: "Climate warming", color: "--butter",
+      desc: "Heat, drought and warmer seas shift seasons and push species beyond what they can bear.",
+      thinker: "Hans Jonas", work: "The Imperative of Responsibility (1979)",
+      question: "What do we owe the species and people of the future?",
+      icon: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>' },
+    { key: "harv", name: "Overfishing and hunting", color: "--sky",
+      desc: "Taking animals faster than they can breed empties seas and forests, starting from the top.",
+      thinker: "Garrett Hardin", work: "The Tragedy of the Commons (1968)",
+      question: "How can we share what belongs to everyone without using it up?",
+      icon: '<path d="M3 12c3-4 8-5 13-2 2 1 3 2 5 2-2 0-3 1-5 2-5 3-10 2-13-2z"/><circle cx="8" cy="11.5" r="1"/>' },
+    { key: "poll", name: "Plastic and chemical pollution", color: "--lilac",
+      desc: "Plastic, oil and chemicals harm animals directly and poison water and soil.",
+      thinker: "Arne Næss", work: "deep ecology (1973)",
+      question: "Is cleaning up pollution enough, or must the way we live change?",
+      icon: '<path d="M12 3c4 5 7 9 7 13a7 7 0 0 1-14 0c0-4 3-8 7-13z"/><path d="M9 16l6-6"/>' },
+    { key: "inv", name: "Invasive species", color: "--mint",
+      desc: "Species moved by people outcompete local plants and animals that have no defence against them.",
+      thinker: "Val Plumwood", work: "Feminism and the Mastery of Nature (1993)",
+      question: "What does it mean to respect the place where we live?",
+      icon: '<path d="M5 12h14M13 6l6 6-6 6M5 7v10"/>' }
+  ];
+
+  var ACTIONS = [
+    { key: "prot", name: "Protected areas", hint: "Habitat loss −50%, overfishing & hunting −50%", mods: { hab: 0.5, harv: 0.5 } },
+    { key: "org", name: "Organic and nature-friendly farming", hint: "Pesticides & fertilisers −70%", mods: { pest: 0.7 } },
+    { key: "rest", name: "Restoration and tree planting", hint: "Habitat loss −40%, warming −15%, +12 producer health", mods: { hab: 0.4, clim: 0.15 }, prodBonus: 12 },
+    { key: "clean", name: "Less plastic, cleaner water", hint: "Plastic & chemical pollution −60%", mods: { poll: 0.6 } },
+    { key: "rules", name: "Fair fishing and hunting rules", hint: "Overfishing & hunting −60%", mods: { harv: 0.6 } }
+  ];
+
+  var ECOSYSTEMS = [
+    {
+      id: "forest",
+      name: "Forest · Germany",
+      desc: "A Central European beech and oak forest",
+      icon: '<path d="M12 3L5 14h5l-3 6h10l-3-6h5L12 3z"/>',
+      species: [
+        { lvl: 0, name: "Beech and oak trees", sens: [0.1, 0.9, 0.5, 0.2, 0.2, 0.2], eats: "sunlight, water, soil nutrients", eatenBy: "deer, beetles, caterpillars", fact: "Old trees can live for centuries and give shelter to hundreds of other species." },
+        { lvl: 0, name: "Wildflowers", sens: [0.6, 0.7, 0.4, 0, 0.3, 0.5], eats: "sunlight, water, soil nutrients", eatenBy: "bees, butterflies, deer", fact: "Most wildflowers need insects to carry their pollen." },
+        { lvl: 0, name: "Grasses and mosses", sens: [0.3, 0.5, 0.4, 0, 0.3, 0.3], eats: "sunlight, water, soil nutrients", eatenBy: "mice, deer, caterpillars", fact: "Mosses hold water in the forest floor like a sponge." },
+        { lvl: 1, name: "Bees and butterflies", sens: [1, 0.6, 0.5, 0, 0.4, 0.3], eats: "nectar and pollen", eatenBy: "songbirds", fact: "Pollinators are among the first victims of pesticides." },
+        { lvl: 1, name: "Roe deer", sens: [0.1, 0.6, 0.3, 0.5, 0.1, 0.1], eats: "leaves, buds, grasses", eatenBy: "wolf", fact: "Without predators, deer can eat young trees faster than the forest regrows." },
+        { lvl: 1, name: "Beetles and caterpillars", sens: [0.9, 0.5, 0.4, 0, 0.3, 0.3], eats: "leaves and wood", eatenBy: "songbirds, hedgehog", fact: "The main food of many forest birds, especially when raising chicks." },
+        { lvl: 1, name: "Wood mice", sens: [0.5, 0.4, 0.2, 0, 0.3, 0.1], eats: "seeds, nuts, insects", eatenBy: "fox, eagle owl", fact: "Mice bury seeds and help new trees grow." },
+        { lvl: 2, name: "Songbirds", sens: [0.8, 0.6, 0.5, 0.1, 0.3, 0.3], eats: "insects, caterpillars, seeds", eatenBy: "eagle owl, fox", fact: "Fewer insects means fewer chicks survive." },
+        { lvl: 2, name: "Hedgehog", sens: [0.7, 0.6, 0.3, 0, 0.3, 0.1], eats: "beetles, worms, snails", eatenBy: "eagle owl, fox", fact: "Hedgehogs need hedges and wild corners to move and hide." },
+        { lvl: 2, name: "Red fox", sens: [0.3, 0.4, 0.2, 0.4, 0.2, 0.1], eats: "mice, rabbits, birds, fruit", eatenBy: "wolf, eagle owl (young)", fact: "A flexible eater that adapts even to cities." },
+        { lvl: 3, name: "Grey wolf", sens: [0.2, 0.8, 0.2, 0.9, 0.1, 0], eats: "deer, wild boar", eatenBy: "no natural predator", fact: "Wolves have returned to Germany since 2000 and keep deer moving." },
+        { lvl: 3, name: "Eagle owl", sens: [0.6, 0.7, 0.2, 0.5, 0.3, 0], eats: "mice, birds, hedgehogs, young foxes", eatenBy: "no natural predator", fact: "Poisons in its prey build up in its body: a sign of the whole chain’s health." }
+      ],
+      decomposers: {
+        name: "Fungi, Earthworms, Soil bacteria",
+        sens: [0.6, 0.5, 0.4, 0, 0.5, 0.2],
+        eats: "fallen leaves, dead wood and organic matter",
+        eatenBy: "birds, hedgehogs and insects",
+        fact: "Decomposers break down dead matter and return vital nutrients to forest soil."
+      }
+    },
+    {
+      id: "ocean",
+      name: "Ocean · Madeira",
+      desc: "The Atlantic waters around Madeira",
+      icon: '<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+      species: [
+        { lvl: 0, name: "Phytoplankton", sens: [0.3, 0.1, 0.8, 0, 0.6, 0.2], eats: "sunlight, nutrients in seawater", eatenBy: "zooplankton", fact: "Tiny algae that produce a large share of the oxygen we breathe." },
+        { lvl: 0, name: "Seaweed and seagrass", sens: [0.4, 0.7, 0.7, 0, 0.5, 0.5], eats: "sunlight, nutrients", eatenBy: "limpets, sea urchins, turtles", fact: "Underwater meadows are nurseries for young fish." },
+        { lvl: 1, name: "Zooplankton and krill", sens: [0.4, 0.1, 0.7, 0.1, 0.7, 0.2], eats: "phytoplankton", eatenBy: "sardines, mackerel", fact: "Many swallow microplastics, which then move up the food chain." },
+        { lvl: 1, name: "Limpets and sea urchins", sens: [0.3, 0.5, 0.4, 0.6, 0.5, 0.3], eats: "seaweed", eatenBy: "octopus, fish", fact: "Limpets are a traditional dish in Madeira, so overharvesting is a real risk." },
+        { lvl: 2, name: "Sardines and mackerel", sens: [0.2, 0.3, 0.6, 0.9, 0.6, 0.2], eats: "zooplankton", eatenBy: "tuna, sharks, dolphins, seabirds", fact: "Small fish link the plankton with the big hunters." },
+        { lvl: 2, name: "Octopus", sens: [0.2, 0.5, 0.4, 0.6, 0.5, 0.2], eats: "crabs, limpets, small fish", eatenBy: "sharks, dolphins, monk seal", fact: "Clever and fast-growing, but sensitive to fishing pressure." },
+        { lvl: 2, name: "Loggerhead turtle", sens: [0.1, 0.6, 0.6, 0.5, 1, 0.2], eats: "jellyfish, crabs, seagrass", eatenBy: "sharks (young turtles)", fact: "Young loggerheads feed in Madeiran waters; plastic bags look like jellyfish to them." },
+        { lvl: 3, name: "Blue shark", sens: [0.1, 0.3, 0.4, 1, 0.6, 0], eats: "fish, squid", eatenBy: "no natural predator", fact: "Often caught as by-catch in long-line fishing." },
+        { lvl: 3, name: "Monk seal", sens: [0.1, 0.8, 0.3, 0.7, 0.7, 0], eats: "fish, octopus", eatenBy: "no natural predator", fact: "The Desertas Islands near Madeira protect one of the last colonies of this rare seal." },
+        { lvl: 3, name: "Dolphins", sens: [0.1, 0.3, 0.3, 0.6, 0.7, 0], eats: "fish, squid", eatenBy: "no natural predator", fact: "Several dolphin species can be seen off Madeira all year round." }
+      ],
+      decomposers: {
+        name: "Marine bacteria, Crabs, Sea cucumbers",
+        sens: [0.3, 0.3, 0.5, 0.2, 0.6, 0.2],
+        eats: "sinking organic matter on the seabed",
+        eatenBy: "octopus, fish and coastal birds",
+        fact: "Seabed recyclers keep Atlantic waters clean and return nutrients to marine plants."
+      }
+    },
+    {
+      id: "steppe",
+      name: "Steppe and wetland · Türkiye",
+      desc: "An Anatolian steppe and wetland, as around Eskişehir",
+      icon: '<path d="M3 17c4-6 8-6 12-1 2-3 4-3 6 1M3 20h18M12 4v6M9 7c1.5 0 3 1 3 3M15 7c-1.5 0-3 1-3 3"/>',
+      species: [
+        { lvl: 0, name: "Reeds and water plants", sens: [0.5, 0.9, 0.7, 0, 0.6, 0.5], eats: "sunlight, water, nutrients", eatenBy: "ducks, insects, ground squirrels", fact: "Reed beds clean water and shelter nesting birds." },
+        { lvl: 0, name: "Steppe grasses and flowers", sens: [0.6, 0.8, 0.6, 0, 0.2, 0.4], eats: "sunlight, water, soil nutrients", eatenBy: "grasshoppers, ground squirrels", fact: "Anatolia is rich in plant species found nowhere else." },
+        { lvl: 1, name: "Grasshoppers", sens: [0.9, 0.5, 0.3, 0, 0.2, 0.2], eats: "grasses and leaves", eatenBy: "frogs, storks, birds", fact: "A key food for storks and young birds of prey." },
+        { lvl: 1, name: "Anatolian ground squirrel", sens: [0.6, 0.9, 0.4, 0.2, 0.2, 0.1], eats: "grasses, seeds, roots", eatenBy: "eagles, snakes, foxes, wolves", fact: "Lives in colonies; ploughing grassland destroys its burrows." },
+        { lvl: 1, name: "Ducks and coots", sens: [0.4, 0.8, 0.6, 0.6, 0.6, 0.3], eats: "water plants, seeds, small animals", eatenBy: "eagles, foxes", fact: "Wetlands are vital stopovers on bird migration routes." },
+        { lvl: 2, name: "Frogs and toads", sens: [0.9, 0.8, 0.6, 0.1, 0.8, 0.5], eats: "insects, worms", eatenBy: "storks, snakes, herons", fact: "Their thin skin absorbs chemicals: an early warning of pollution." },
+        { lvl: 2, name: "Grass snake", sens: [0.5, 0.6, 0.4, 0.2, 0.4, 0.2], eats: "frogs, fish, small mammals", eatenBy: "eagles, storks", fact: "Harmless to people, but often killed out of fear." },
+        { lvl: 2, name: "White stork", sens: [0.6, 0.7, 0.4, 0.2, 0.4, 0.1], eats: "frogs, grasshoppers, mice", eatenBy: "few natural predators", fact: "Storks nest on roofs and poles across Anatolia every spring." },
+        { lvl: 3, name: "Eastern imperial eagle", sens: [0.7, 0.7, 0.3, 0.6, 0.4, 0], eats: "ground squirrels, hares, birds", eatenBy: "no natural predator", fact: "A globally threatened eagle that breeds on the Anatolian steppe." },
+        { lvl: 3, name: "Grey wolf", sens: [0.2, 0.8, 0.2, 0.9, 0.1, 0], eats: "hares, wild boar, deer", eatenBy: "no natural predator", fact: "Wolves still roam large parts of Anatolia." }
+      ],
+      decomposers: {
+        name: "Fungi, Dung beetles, Soil bacteria",
+        sens: [0.6, 0.5, 0.5, 0, 0.4, 0.2],
+        eats: "plant litter, animal dung and wetland sediment",
+        eatenBy: "birds, frogs and small mammals",
+        fact: "Dung beetles and soil fungi recycle nutrients across dry steppes and fertile wetlands."
+      }
+    }
+  ];
+
+  var SCENARIOS = [
+    { id: "untouched", name: "Untouched nature", p: [0, 0, 0, 0, 0, 0], a: [] },
+    { id: "typical", name: "Typical today", p: [40, 50, 40, 30, 35, 25], a: [] },
+    { id: "silent", name: "Silent spring", p: [90, 0, 0, 0, 40, 0], a: [] },
+    { id: "commons", name: "Tragedy of the commons", p: [0, 20, 0, 90, 0, 0], a: [] },
+    { id: "warming", name: "Warming world", p: [0, 0, 85, 0, 0, 30], a: [] },
+    { id: "concrete", name: "Concrete and roads", p: [0, 85, 0, 0, 30, 0], a: [] },
+    { id: "all", name: "Everything at once", p: [65, 65, 65, 65, 65, 65], a: [] },
+    { id: "restoration", name: "Restoration", p: [40, 50, 40, 30, 35, 25], a: ["prot", "org", "rest", "clean", "rules"] }
+  ];
+
+  var LEVELS = [
+    { lvl: 3, cls: "l3", name: "Top predators", energy: "10 energy units" },
+    { lvl: 2, cls: "l2", name: "Predators", energy: "100 energy units" },
+    { lvl: 1, cls: "l1", name: "Plant-eaters", energy: "1,000 energy units" },
+    { lvl: 0, cls: "l0", name: "Producers", energy: "10,000 energy units" }
+  ];
+
+  /* =========================================================================
+   * STATE & DETERMINISTIC MODEL
+   * ========================================================================= */
+  var state = {
+    ecoIdx: 0,
+    scenario: "typical",
+    pressures: [40, 50, 40, 30, 35, 25],
+    actions: { prot: false, org: false, rest: false, clean: false, rules: false },
+    selectedKey: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+
+  function statusInfo(h) {
+    if (h >= 75) return { word: "Thriving", color: "#2F9163" };
+    if (h >= 50) return { word: "Stressed", color: "#D9A21E" };
+    if (h >= 25) return { word: "Endangered", color: "#D9692B" };
+    return { word: "Collapsing", color: "#C0392B" };
+  }
+
+  function computeModel() {
+    var eco = ECOSYSTEMS[state.ecoIdx];
+    // 1. Effective pressures
+    var eff = state.pressures.map(function (val, idx) {
+      var key = PRESSURES[idx].key;
+      var mult = 1;
+      ACTIONS.forEach(function (act) {
+        if (state.actions[act.key] && act.mods[key]) mult *= (1 - act.mods[key]);
+      });
+      return val * mult;
+    });
+
+    function directHealth(sens) {
+      var sum = 0;
+      for (var j = 0; j < 6; j++) sum += eff[j] * sens[j] * 0.38;
+      return clamp(100 - sum, 0, 100);
+    }
+
+    var restBonus = state.actions.rest ? 12 : 0;
+
+    function runBottomUp(producerPenalty) {
+      var scores = new Array(eco.species.length);
+      var levelAvg = [0, 0, 0, 0];
+      for (var L = 0; L <= 3; L++) {
+        var sum = 0, cnt = 0;
+        for (var i = 0; i < eco.species.length; i++) {
+          var sp = eco.species[i];
+          if (sp.lvl !== L) continue;
+          var dh = directHealth(sp.sens);
+          var h;
+          if (L === 0) {
+            dh = clamp(dh - producerPenalty, 0, 100);
+            h = clamp(dh + restBonus, 0, 100);
+          } else {
+            h = clamp(dh * (0.5 + 0.5 * (levelAvg[L - 1] / 100)), 0, 100);
+          }
+          scores[i] = h;
+          sum += h;
+          cnt++;
+        }
+        levelAvg[L] = cnt ? sum / cnt : 0;
+      }
+      return { scores: scores, levelAvg: levelAvg };
+    }
+
+    // 3. Initial bottom-up pass
+    var pass = runBottomUp(0);
+
+    // 4. Top-down cascade
+    var apexLoss = Math.max(0, 60 - pass.levelAvg[3]) / 60;
+    if (apexLoss > 0) {
+      pass = runBottomUp(22 * apexLoss);
+    }
+
+    // 5. Decomposers
+    var decDirect = directHealth(eco.decomposers.sens);
+    var decHealth = clamp(decDirect * (0.55 + 0.45 * (pass.levelAvg[0] / 100)), 0, 100);
+
+    // 6. Biodiversity index (rounded mean of all species + decomposers)
+    var total = decHealth;
+    for (var k = 0; k < pass.scores.length; k++) total += pass.scores[k];
+    var index = Math.round(total / (pass.scores.length + 1));
+
+    return {
+      eff: eff,
+      scores: pass.scores,
+      levelAvg: pass.levelAvg,
+      apexLoss: apexLoss,
+      decHealth: decHealth,
+      index: index
+    };
+  }
+
+  /* =========================================================================
+   * RENDER STATIC CONTROLS & EDUCATIONAL CARDS ONCE
+   * ========================================================================= */
+  function buildControls() {
+    $("eco-tabs").innerHTML = ECOSYSTEMS.map(function (eco, i) {
+      return '<button type="button" role="tab" data-eco="' + i + '" aria-selected="' + (i === state.ecoIdx) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + eco.icon + '</svg>' + esc(eco.name) + '</button>';
+    }).join("");
+
+    $("scenarios").innerHTML = SCENARIOS.map(function (sc) {
+      return '<button type="button" class="sc-btn" data-sc="' + sc.id + '" aria-pressed="' + (sc.id === state.scenario) + '">' + esc(sc.name) + '</button>';
+    }).join("");
+
+    $("sliders").innerHTML = PRESSURES.map(function (pr, idx) {
+      return '<div class="sl-row">' +
+        '<div class="sl-head"><label for="sl-' + pr.key + '">' + esc(pr.name) + '</label><span class="sl-val" id="val-' + pr.key + '">' + state.pressures[idx] + '</span></div>' +
+        '<input type="range" id="sl-' + pr.key + '" data-pidx="' + idx + '" min="0" max="100" step="5" value="' + state.pressures[idx] + '">' +
+      '</div>';
+    }).join("");
+
+    $("actions").innerHTML = ACTIONS.map(function (act) {
+      return '<label class="act-lbl" id="albl-' + act.key + '">' +
+        '<input type="checkbox" id="act-' + act.key + '" data-act="' + act.key + '">' +
+        '<span><b>' + esc(act.name) + '</b><small>' + esc(act.hint) + '</small></span>' +
+      '</label>';
+    }).join("");
+
+    $("pressure-cards").innerHTML = PRESSURES.map(function (pr) {
+      return '<article class="card p-card">' +
+        '<div class="p-card-head"><span class="p-ico" style="background:var(' + pr.color + ')"><svg viewBox="0 0 24 24" aria-hidden="true">' + pr.icon + '</svg></span><h3>' + esc(pr.name) + '</h3></div>' +
+        '<p>' + esc(pr.desc) + '</p>' +
+        '<div class="p-thinker"><b>' + esc(pr.thinker) + '</b> · ' + esc(pr.work) + '</div>' +
+        '<div class="p-ask"><b>Ask:</b> ' + esc(pr.question) + '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function syncControlInputs() {
+    [].forEach.call($("eco-tabs").querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-selected", +b.dataset.eco === state.ecoIdx ? "true" : "false");
+    });
+    [].forEach.call($("scenarios").querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-pressed", b.dataset.sc === state.scenario ? "true" : "false");
+    });
+    PRESSURES.forEach(function (pr, i) {
+      var sl = $("sl-" + pr.key), vl = $("val-" + pr.key);
+      if (sl) sl.value = state.pressures[i];
+      if (vl) vl.textContent = state.pressures[i];
+    });
+    ACTIONS.forEach(function (act) {
+      var cb = $("act-" + act.key), lb = $("albl-" + act.key);
+      if (cb) cb.checked = !!state.actions[act.key];
+      if (lb) lb.classList.toggle("on", !!state.actions[act.key]);
+    });
+  }
+
+  /* =========================================================================
+   * LIVE RENDERING
+   * ========================================================================= */
+  var builtEcoIdx = -1;
+
+  function buildPyramidDom(eco) {
+    var tiersHtml = LEVELS.map(function (L) {
+      var chipsHtml = "";
+      eco.species.forEach(function (sp, idx) {
+        if (sp.lvl !== L.lvl) return;
+        var key = "sp-" + idx;
+        chipsHtml += '<button type="button" class="sp-chip" data-sp="' + key + '" aria-pressed="false">' +
+          '<div class="sp-top"><span class="sp-name">' + esc(sp.name) + '</span><span class="sp-score"></span></div>' +
+          '<span class="sp-sub"></span>' +
+          '<span class="sp-bar"><i></i></span>' +
+        '</button>';
+      });
+      return '<div class="tier ' + L.cls + '">' +
+        '<div class="tier-head"><b>' + L.name + '</b><span class="tier-energy">' + L.energy + '</span></div>' +
+        '<div class="chips">' + chipsHtml + '</div>' +
+      '</div>';
+    }).join("");
+
+    tiersHtml += '<div class="tier ld">' +
+      '<div class="tier-head"><b>Decomposers</b><span class="tier-energy">recycle nutrients</span></div>' +
+      '<div class="chips">' +
+        '<button type="button" class="sp-chip" data-sp="dec" aria-pressed="false" style="max-width:340px">' +
+          '<div class="sp-top"><span class="sp-name">' + esc(eco.decomposers.name) + '</span><span class="sp-score"></span></div>' +
+          '<span class="sp-sub"></span>' +
+          '<span class="sp-bar"><i></i></span>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+    $("pyramid").innerHTML = tiersHtml;
+    builtEcoIdx = state.ecoIdx;
+  }
+
+  function updateChip(key, h) {
+    var chip = $("pyramid").querySelector('button[data-sp="' + key + '"]');
+    if (!chip) return;
+    var st = statusInfo(h);
+    chip.style.opacity = (0.35 + 0.65 * (h / 100)).toFixed(3);
+    chip.setAttribute("aria-pressed", state.selectedKey === key ? "true" : "false");
+    var sc = chip.querySelector(".sp-score");
+    var sub = chip.querySelector(".sp-sub");
+    var bar = chip.querySelector(".sp-bar i");
+    if (sc) { sc.textContent = h; sc.style.color = st.color; }
+    if (sub) { sub.textContent = st.word; sub.style.color = st.color; }
+    if (bar) { bar.style.width = h + "%"; bar.style.background = st.color; }
+  }
+
+  function renderAll() {
+    var eco = ECOSYSTEMS[state.ecoIdx];
+    var m = computeModel();
+    var idxSt = statusInfo(m.index);
+
+    // Biodiversity index
+    $("bio-num").textContent = m.index;
+    $("bio-num").style.color = idxSt.color;
+    $("bio-status").textContent = idxSt.word + " · " + eco.desc;
+    $("bio-status").style.color = idxSt.color;
+    $("bio-fill").style.width = m.index + "%";
+    $("bio-fill").style.backgroundColor = idxSt.color;
+    $("bio-prog").setAttribute("aria-valuenow", m.index);
+
+    // Stepped pyramid (rebuild DOM only on ecosystem switch so transitions stay smooth)
+    if (builtEcoIdx !== state.ecoIdx) buildPyramidDom(eco);
+    eco.species.forEach(function (sp, idx) {
+      updateChip("sp-" + idx, Math.round(m.scores[idx]));
+    });
+    updateChip("dec", Math.round(m.decHealth));
+
+    renderExplanation(eco, m);
+    renderSpeciesDetail(eco, m);
+    syncControlInputs();
+  }
+
+  function renderExplanation(eco, m) {
+    var rawMax = Math.max.apply(null, state.pressures);
+    if (rawMax === 0) {
+      $("explain").innerHTML = '<p>With no human pressures active, the <b>' + esc(eco.name) + '</b> ecosystem is in balance. Sunlight feeds the producers, energy flows steadily up all trophic levels, and decomposers return nutrients cleanly to the system.</p>';
+      return;
+    }
+
+    // Ranked effective pressures
+    var ranked = PRESSURES.map(function (pr, i) {
+      return { pr: pr, val: m.eff[i], raw: state.pressures[i] };
+    }).filter(function (x) { return x.raw > 0; }).sort(function (a, b) { return b.val - a.val || b.raw - a.raw; });
+
+    var topPressStr = ranked.length >= 2 && ranked[1].val > 0
+      ? "<b>" + esc(ranked[0].pr.name) + "</b> and <b>" + esc(ranked[1].pr.name) + "</b>"
+      : "<b>" + esc(ranked[0].pr.name) + "</b>";
+
+    // Three lowest-health species
+    var spRanked = eco.species.map(function (sp, i) {
+      return { name: sp.name, score: Math.round(m.scores[i]) };
+    }).sort(function (a, b) { return a.score - b.score; }).slice(0, 3);
+
+    var lowStr = spRanked.map(function (s) {
+      return "<b>" + esc(s.name) + "</b> (" + s.score + ")";
+    }).join(", ");
+
+    var lines = [
+      "<p>The strongest pressure right now is " + topPressStr + ". The three species with the lowest health are " + lowStr + ".</p>"
+    ];
+
+    if (m.levelAvg[0] < 60) {
+      lines.push("<p>The producers are weakened, so less energy enters the pyramid and every level above has less to eat.</p>");
+    }
+    if (m.levelAvg[1] < m.levelAvg[0] - 15) {
+      lines.push("<p>Plant-eaters are falling faster than the plants: the pressure hits them directly, and predators will feel it next.</p>");
+    }
+    if (m.levelAvg[3] < m.levelAvg[1] - 10) {
+      lines.push("<p>Top predators suffer most: they need large areas and much food, breed slowly, and collect the toxins of everything they eat.</p>");
+    }
+    if (m.apexLoss > 0.2) {
+      lines.push("<p>With few top predators left, plant-eaters are no longer kept in check. They overgraze, and the producers decline further: a <b>trophic cascade</b>.</p>");
+    }
+    if (m.decHealth < 60) {
+      lines.push("<p>Decomposers in the soil or seabed are struggling, so nutrients return more slowly and the whole system loses strength.</p>");
+    }
+
+    var activeActs = ACTIONS.filter(function (a) { return state.actions[a.key]; }).map(function (a) { return a.name; });
+    if (activeActs.length) {
+      lines.push("<p>Protective actions are helping: <b>" + esc(activeActs.join(", ")) + "</b>.</p>");
+    }
+
+    var strongest = ranked[0].pr;
+    lines.push('<div class="think-box"><b>Think with ' + esc(strongest.thinker) + ':</b> ' + esc(strongest.question) + '</div>');
+
+    $("explain").innerHTML = lines.join("");
+  }
+
+  function renderSpeciesDetail(eco, m) {
+    var box = $("species-detail");
+    var levelNames = ["Producers", "Plant-eaters", "Predators", "Top predators"];
+
+    if (!state.selectedKey) {
+      box.innerHTML = '<p class="sp-detail-empty">Click any species chip in the pyramid to inspect its trophic level, diet, predators, high-sensitivity pressures and ecological role.</p>';
+    } else {
+      var sp, h, lvlName;
+      if (state.selectedKey === "dec") {
+        sp = eco.decomposers;
+        h = Math.round(m.decHealth);
+        lvlName = "Decomposers";
+      } else {
+        var idx = +state.selectedKey.replace("sp-", "");
+        sp = eco.species[idx];
+        h = Math.round(m.scores[idx]);
+        lvlName = levelNames[sp.lvl];
+      }
+      var st = statusInfo(h);
+      var sensNames = PRESSURES.filter(function (pr, i) { return sp.sens[i] >= 0.6; }).map(function (pr) { return pr.name; });
+      box.innerHTML =
+        '<div class="sp-detail-card">' +
+          '<div class="sp-det-head">' +
+            '<div><span class="eyebrow">' + esc(lvlName) + '</span><h3>' + esc(sp.name) + '</h3></div>' +
+            '<span class="sp-score" style="font-size:20px;color:' + st.color + '">' + h + ' · ' + st.word + '</span>' +
+          '</div>' +
+          '<div class="sp-det-meta">' +
+            '<div><span>What it eats</span>' + esc(sp.eats) + '</div>' +
+            '<div><span>What eats it</span>' + esc(sp.eatenBy) + '</div>' +
+          '</div>' +
+          '<div class="sp-det-meta" style="grid-template-columns:1fr">' +
+            '<div><span>Most sensitive to (≥ 0.6)</span>' + (sensNames.length ? esc(sensNames.join(", ")) : "No single pressure above 0.6 — responds broadly to combined stresses.") + '</div>' +
+          '</div>' +
+          '<div class="sp-fact">' + esc(sp.fact) + '</div>' +
+        '</div>';
+    }
+
+    // Average health per trophic level
+    var rows = [
+      { label: "Top predators", val: Math.round(m.levelAvg[3]) },
+      { label: "Predators", val: Math.round(m.levelAvg[2]) },
+      { label: "Plant-eaters", val: Math.round(m.levelAvg[1]) },
+      { label: "Producers", val: Math.round(m.levelAvg[0]) },
+      { label: "Decomposers", val: Math.round(m.decHealth) }
+    ];
+    $("level-bars").innerHTML = '<h4>Average health by level</h4>' + rows.map(function (r) {
+      var st = statusInfo(r.val);
+      return '<div class="lb-row"><span>' + r.label + '</span>' +
+        '<div class="lb-track"><div class="lb-fill" style="width:' + r.val + '%;background:' + st.color + '"></div></div>' +
+        '<span class="lb-num" style="color:' + st.color + '">' + r.val + '</span></div>';
+    }).join("");
+  }
+
+  /* =========================================================================
+   * EVENT HANDLERS
+   * ========================================================================= */
+  buildControls();
+
+  $("eco-tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-eco]");
+    if (!b) return;
+    state.ecoIdx = +b.dataset.eco;
+    state.selectedKey = null;
+    renderAll();
+  });
+
+  $("scenarios").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sc]");
+    if (!b) return;
+    var sc = SCENARIOS.filter(function (x) { return x.id === b.dataset.sc; })[0];
+    if (!sc) return;
+    state.scenario = sc.id;
+    state.pressures = sc.p.slice();
+    ACTIONS.forEach(function (act) { state.actions[act.key] = sc.a.indexOf(act.key) !== -1; });
+    renderAll();
+  });
+
+  $("sliders").addEventListener("input", function (e) {
+    if (e.target.type !== "range") return;
+    state.pressures[+e.target.dataset.pidx] = +e.target.value;
+    state.scenario = null;
+    renderAll();
+  });
+
+  $("actions").addEventListener("change", function (e) {
+    if (e.target.type !== "checkbox") return;
+    state.actions[e.target.dataset.act] = e.target.checked;
+    state.scenario = null;
+    renderAll();
+  });
+
+  $("pyramid").addEventListener("click", function (e) {
+    var chip = e.target.closest("button[data-sp]");
+    if (!chip) return;
+    state.selectedKey = state.selectedKey === chip.dataset.sp ? null : chip.dataset.sp;
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

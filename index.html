@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <script src="js/main.js" defer></script>
 <script src="js/ecology-calendar.js" defer></script>
+<script src="js/ecosystem-pyramid.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -296,12 +297,14 @@
     </div>
 
     <div class="panel" id="p-pyr" role="tabpanel" aria-labelledby="t-pyr" hidden>
-      <h3>Ecosystem Pyramid</h3>
-      <p class="sub">Every level feeds the one above it. Switch on a human pressure and watch it travel through the pyramid. This is a simplified teaching model, not a simulation.</p>
-      <div class="pyr">
-        <div class="layers" id="layers"></div>
-        <div class="press" id="press"></div>
+      <div class="strip-top">
+        <div>
+          <h3>Ecosystem Pyramid</h3>
+          <p class="sub">An interactive tool showing how human actions affect different species across a German forest, the Atlantic waters around Madeira, and an Anatolian steppe and wetland.</p>
+        </div>
+        <a class="btn soft" href="ecosystem-pyramid/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>Open full workshop tool</a>
       </div>
+      <div id="pyr-app"></div>
     </div>
 
     <div class="panel" id="p-eth" role="tabpanel" aria-labelledby="t-eth" hidden>
@@ -356,7 +359,7 @@
     <div class="outputs">
       <article class="out rv" style="background:var(--lilac)"><svg viewBox="0 0 54 54"><rect x="5" y="14" width="44" height="26" rx="4"/><path d="M17 14v26M29 14v26M41 14v26M5 20h44M5 34h44"/></svg><span class="lead">Germany &amp; Portugal</span><h3>History of Environmental Philosophy Strip</h3><p>A visual timeline of 2,600 years of ideas about humans and nature: 33 thinkers and turning points across 8 printable A4 landscape panels with workshop activities.</p><span class="state">Available · 8-panel printable PDF</span><div class="out-actions"><a class="btn" href="resources/history-of-environmental-philosophy-strip.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>View PDF</a><a class="btn soft" href="resources/history-of-environmental-philosophy-strip.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>Download</a></div></article>
       <article class="out rv" style="background:var(--butter)"><svg viewBox="0 0 54 54"><rect x="8" y="11" width="38" height="34" rx="5"/><path d="M8 21h38M18 7v8M36 7v8M17 30h4M25 30h4M33 30h4M17 37h4M25 37h4"/></svg><span class="lead">Türkiye</span><h3>Ecology Calendar 2026–2028</h3><p>51 global environmental days across 12 monthly themes, with 2026–2028 year-at-a-glance calendars, action ideas, thinkers, monthly challenges and discussion questions.</p><span class="state">Available · 17-page printable PDF</span><div class="out-actions"><a class="btn" href="resources/ecology-calendar-2026-2028.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>View PDF</a><a class="btn soft" href="resources/ecology-calendar-2026-2028.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>Download</a></div></article>
-      <article class="out rv" style="background:var(--peach)"><svg viewBox="0 0 54 54"><path d="M27 7l21 38H6zM19 22h16M14 31h26M10 38h34"/></svg><span class="lead">Portugal</span><h3>Ecosystem Pyramid</h3><p>An interactive tool that shows how human actions ripple through species.</p><span class="state">Under development · Finalisation 31 Jan 2027</span></article>
+      <article class="out rv" style="background:var(--peach)"><svg viewBox="0 0 54 54"><path d="M27 7l21 38H6zM19 22h16M14 31h26M10 38h34"/></svg><span class="lead">Portugal</span><h3>Ecosystem Pyramid</h3><p>An interactive learning tool showing how human pressures and protective actions ripple through species in Germany, Madeira and Türkiye.</p><span class="state">Available · Interactive web tool</span><div class="out-actions"><a class="btn" href="ecosystem-pyramid/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/></svg>Launch tool</a><a class="btn soft" href="#toolkit" data-open-tab="t-pyr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM8 12h8M6 16h12"/></svg>Try here</a></div></article>
       <article class="out rv" style="background:var(--sky)"><svg viewBox="0 0 54 54"><path d="M27 14c-5-4-12-5-19-4v30c7-1 14 0 19 4 5-4 12-5 19-4V10c-7-1-14 0-19 4zM27 14v30"/></svg><span class="lead">Germany</span><h3>Philosophers and Their Perspectives on Nature</h3><p>A digital booklet with case studies for adult classrooms.</p><span class="state">Under development · Finalisation 28 Feb 2027</span></article>
       <article class="out rv" style="background:var(--rose)"><svg viewBox="0 0 54 54"><rect x="9" y="12" width="24" height="32" rx="4" transform="rotate(-8 21 28)"/><rect x="23" y="10" width="24" height="32" rx="4" transform="rotate(8 35 26)"/><path d="M31 21h9M32 27h8"/></svg><span class="lead">Türkiye</span><h3>TABU Game</h3><p>A word game on philosophy and environmental ethics.</p><span class="state">Under development · Finalisation 28 Feb 2027</span></article>
       <article class="out rv" style="background:var(--mint)"><svg viewBox="0 0 54 54"><path d="M14 8h22l8 8v30H14zM36 8v8h8M20 24h18M20 31h18M20 38h10"/><circle cx="38" cy="40" r="4"/></svg><span class="lead">All partners</span><h3>Green Future Declaration</h3><p>Creative philosophical ideas for a green future, drafted in Madeira and finalised in Bonn.</p><span class="state">Coming soon · Finalisation 23 Apr 2027</span></article>

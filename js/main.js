@@ -230,18 +230,13 @@
   }
   renderStrip("all");
 
-  /* ---------- ecosystem pyramid ---------- */
-  var LY=[["Apex predators","eagles, wolves, sharks",30,"--rose"],["Secondary consumers","frogs, songbirds, small fish",54,"--peach"],["Primary consumers","insects, rabbits, zooplankton",77,"--butter"],["Producers","plants, algae, phytoplankton",100,"--mint-deep"]];
-  var PR=[
-    ["Clear a forest","Fewer plants means less food and shelter at every level above.",[.6,.65,.7,.55]],
-    ["Spray pesticides","Insects fall first. The poison then builds up in the animals that eat them.",[.6,.7,.55,1]],
-    ["Overfish and overhunt","With top predators gone, grazers multiply and strip the plants.",[.4,.85,1.15,.9]],
-    ["Warm the climate","Seasons shift and species fall out of step with their food.",[.8,.8,.8,.8]]
-  ],on=[false,false,false,false];
-  $("layers").innerHTML=LY.map(function(l,i){return '<div class="ly"><div class="ghost" style="width:'+l[2]+'%"><div class="fill" id="f'+i+'" style="width:100%;background:var('+l[3]+')"></div></div><div class="lab"><b>'+l[0]+'</b><span>'+l[1]+'</span> <em id="v'+i+'">100%</em></div></div>'}).join("");
-  $("press").innerHTML=PR.map(function(p,i){return '<button type="button" aria-pressed="false" data-i="'+i+'"><i></i><div><b>'+p[0]+'</b><span>'+p[1]+'</span></div></button>'}).join("");
-  $("press").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var i=+b.dataset.i;on[i]=!on[i];b.setAttribute("aria-pressed",on[i]);
-    LY.forEach(function(l,k){var v=1;PR.forEach(function(p,j){if(on[j])v*=p[2][k]});$("f"+k).style.width=Math.min(100,v*100)+"%";$("v"+k).textContent=Math.round(v*100)+"%"})});
+  /* ---------- toolkit deep-link helper ---------- */
+  [].forEach.call(document.querySelectorAll("[data-open-tab]"),function(a){
+    a.addEventListener("click",function(){
+      var btn=$(a.dataset.openTab);
+      if(btn)btn.click();
+    });
+  });
 
   /* ---------- ethics quiz ---------- */
   var views=[["Mechanistic","Nature is a machine with no value of its own."],["Strict anthropocentric","Only humans matter morally. Nature is a resource."],["Weak anthropocentric","Humans come first, but we protect nature for future generations."],["Humanist ecocentric","Nature has its own value. We need deep reform."],["Strict ecocentric","The whole ecosystem matters more than any one species, including us."]];
