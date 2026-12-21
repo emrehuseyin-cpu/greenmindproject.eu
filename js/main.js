@@ -12,27 +12,65 @@
     rvs.forEach(function(el){io.observe(el)});
   }
 
-  /* ---------- journey status + countdown ---------- */
-  var stops=[].slice.call(document.querySelectorAll(".stop")),now=Date.now(),next=null;
-  stops.forEach(function(li){
-    var s=new Date(li.dataset.start+"T09:00:00+00:00").getTime(),e=new Date(li.dataset.end+"T23:59:00+00:00").getTime(),chip=li.querySelector(".chip"),st=li.dataset.status;
-    li.classList.remove("is-next");
-    if(st==="completed"){chip.className="chip done";chip.textContent="Completed"}
-    else if(!next){chip.className="chip next";chip.textContent=(now>=s&&now<=e)?"Scheduled now":"Next";li.classList.add("is-next");next={li:li,s:s,e:e}}
-    else{chip.className="chip";chip.textContent="Upcoming"}
-  });
-  function tick(){
-    if(!next){$("nx-title").textContent="All four meetings are complete";$("nx-meta").textContent="Results are being published";$("cd").innerHTML="";return}
-    $("nx-title").textContent=next.li.querySelector("h3").textContent;
-    var place=next.li.querySelector("p").textContent.split(".")[0];
-    var nowMs=Date.now();
-    $("nx-meta").textContent="Next stop · "+place+" · "+next.li.querySelector(".when").textContent;
-    if(nowMs>=next.s&&nowMs<=next.e){$("cd").innerHTML="<span>Scheduled now</span>";return}
-    if(nowMs>next.e){$("cd").innerHTML="<span>Upcoming</span>";return}
-    var s=Math.max(0,Math.floor((next.s-nowMs)/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
-    $("cd").innerHTML="<span>"+d+" d</span><span>"+h+" h</span><span>"+m+" min</span>";
+  /* ---------- activity status + hero banner (dates in Europe/Lisbon) ----------
+     Each journey card carries data-start / data-end (YYYY-MM-DD, inclusive).
+     Status is worked out from today's date in Lisbon:
+       before start -> Upcoming · start..end -> Happening now · after end -> Completed */
+  var TZ="Europe/Lisbon";
+  function lisbonToday(ms){
+    try{return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ms))}
+    catch(e){return new Date(ms).toISOString().slice(0,10)}
   }
-  tick();setInterval(tick,30000);
+  function lisbonMidnight(ymd){ /* UTC ms of 00:00 Lisbon time on ymd (Lisbon is UTC+0 or UTC+1) */
+    var base=Date.parse(ymd+"T00:00:00Z");
+    for(var off=0;off<=1;off++){var t=base-off*3600000;if(lisbonToday(t)===ymd&&lisbonToday(t-1)!==ymd)return t}
+    return base;
+  }
+  var STATUS_TEXT={upcoming:"Upcoming",now:"Happening now",completed:"Completed"};
+  function statusOf(start,end,ms){var d=lisbonToday(ms);return d<start?"upcoming":(d>end?"completed":"now")}
+  function setChip(chip,st){
+    if(!chip)return;
+    chip.className="chip"+(st==="completed"?" done":st==="now"?" live":"");
+    chip.textContent=STATUS_TEXT[st];
+  }
+  var stops=[].slice.call(document.querySelectorAll(".stop[data-start]")),ACT={};
+  stops.forEach(function(li){ACT[li.dataset.id]={li:li,start:li.dataset.start,end:li.dataset.end,short:li.dataset.short,place:li.dataset.place,host:li.dataset.host,when:li.querySelector(".when").textContent}});
+  var lastDay="";
+  function updateStatus(){
+    var nowMs=Date.now(),today=lisbonToday(nowMs),focus=null;
+    if(today!==lastDay){
+      lastDay=today;
+      stops.forEach(function(li){
+        var a=ACT[li.dataset.id];a.status=statusOf(a.start,a.end,nowMs);
+        setChip(li.querySelector("[data-status-chip]"),a.status);
+        li.classList.remove("is-next","is-live");
+      });
+      [].forEach.call(document.querySelectorAll(".post[data-activity]"),function(post){
+        var a=ACT[post.dataset.activity];if(!a)return;
+        setChip(post.querySelector("[data-status-chip]"),a.status);
+        var tag=post.querySelector("[data-status-tag]");if(tag)tag.textContent="Latest · "+STATUS_TEXT[a.status];
+      });
+    }
+    /* the hero shows a running activity first, otherwise the next upcoming one */
+    stops.forEach(function(li){var a=ACT[li.dataset.id];if(!focus&&a.status==="now")focus=a});
+    if(!focus)stops.forEach(function(li){var a=ACT[li.dataset.id];if(!focus&&a.status==="upcoming")focus=a});
+    var dot=$("nx-dot"),cd=$("cd");
+    if(!focus){$("nx-title").textContent="All four meetings are complete";$("nx-meta").textContent="Results are being published";cd.innerHTML="";dot.classList.remove("live");return}
+    focus.li.classList.add(focus.status==="now"?"is-live":"is-next");
+    var line=focus.short+" · "+focus.place+" · "+focus.when;
+    $("nx-meta").textContent="Hosted by "+focus.host;
+    if(focus.status==="now"){
+      $("nx-title").textContent="Happening now · "+line;
+      dot.classList.add("live");cd.innerHTML="";return;
+    }
+    dot.classList.remove("live");
+    $("nx-title").textContent="Next · "+line;
+    var s=Math.max(0,Math.floor((lisbonMidnight(focus.start)-nowMs)/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    cd.innerHTML='<span>'+d+' d</span><span>'+h+' h</span><span>'+m+' min</span>';
+    cd.setAttribute("aria-label","Starts in "+d+" days, "+h+" hours and "+m+" minutes");
+  }
+  updateStatus();setInterval(updateStatus,30000);
+  window.GreenMindStatus={statusOf:statusOf,lisbonToday:lisbonToday,lisbonMidnight:lisbonMidnight};
 
   /* ---------- hero parallax + falling leaves ---------- */
   var hero=$("hero"),scene=$("scene");
@@ -54,74 +92,82 @@
   /* ---------- tabs ---------- */
   var tabs=[].slice.call(document.querySelectorAll('#toolkit [role="tab"]'));
   tabs.forEach(function(t){t.addEventListener("click",function(){tabs.forEach(function(o){o.setAttribute("aria-selected",o===t);$(o.getAttribute("aria-controls")).hidden=o!==t})})});
+  function openPanelFromHash(){var h=location.hash.slice(1);tabs.forEach(function(t){if(t.getAttribute("aria-controls")===h)t.click()})}
+  window.addEventListener("hashchange",openPanelFromHash);openPanelFromHash();
 
-  /* ---------- activity photo gallery ---------- */
-  /* Add photos for each activity here after placing image files in images/activities/<folder>/
-     Example entry: { src: "images/activities/a2-madeira/photo-1.jpg", caption: "Know-How Meeting in Madeira" } */
-  var ACTIVITY_PHOTOS={
-    a2:{label:"A2 · Know-How Meeting (Madeira, 25–28 Dec 2025)",items:[
-      {src:"images/activities/a2-madeira/a2-madeira-group.jpg",caption:"GreenMind partners together at the A2 Know-How Meeting in Madeira"},
-      {src:"images/activities/a2-madeira/a2-madeira-discussion.jpg",caption:"Partner discussion on adult education practices and green philosophy methodologies"},
-      {src:"images/activities/a2-madeira/a2-madeira-planning.jpg",caption:"Working session on the project action plan and educational tools"}
-    ]},
-    a3:{label:"A3 · Green Philosophy Training (Eskişehir, 19–24 May 2026)",items:[]},
-    a4:{label:"A4 · Ecology & Climate Action Workshop (Madeira, 20–25 Dec 2026)",items:[]},
+  /* ---------- activity photo gallery ----------
+     Photos live in assets/gallery/<album>/ and are listed in assets/gallery/<album>/photos.json:
+       { "photos": [ { "file": "photo-1.jpg", "alt": "What the photo shows", "caption": "Optional caption" } ] }
+     To add photos: copy the image files into the album folder and add one entry per file to photos.json. */
+  var ALBUMS={
+    a2:{label:"A2 · Know-How Meeting (Madeira, 25–28 Dec 2025)",items:[]},
+    a3:{label:"A3 · Green Philosophy for Adults Training (Eskişehir, 19–24 May 2026)",items:[]},
+    a4:{label:"A4 · Workshop (Madeira, 20–25 Dec 2026)",items:[]},
     a5:{label:"A5 · Final Meeting (Bonn, 20–23 Apr 2027)",items:[]}
   };
   var galGrid=$("gal-grid"),galSub=$("gal-sub"),galTabs=[].slice.call(document.querySelectorAll("#gal-tabs button"));
-  var lb=$("lightbox"),lbImg=$("lb-img"),lbCap=$("lb-cap"),curAlbum="a2",curIdx=0;
+  var lb=$("lightbox"),lbImg=$("lb-img"),lbCap=$("lb-cap"),curAlbum="a2",curIdx=0,lbReturn=null;
   var camSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-  Object.keys(ACTIVITY_PHOTOS).forEach(function(k){
-    var items=ACTIVITY_PHOTOS[k].items;
-    var c=$("cnt-"+k);if(c)c.textContent="("+items.length+")";
+  function escHtml(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function applyAlbumCounts(k){
+    var items=ALBUMS[k].items;
+    var c=$("cnt-"+k);if(c)c.textContent=items.length?"("+items.length+")":"· Photos coming soon";
     var badge=document.querySelector('[data-badge-gal="'+k+'"]');
-    if(badge)badge.textContent=items.length?(items.length+(items.length===1?" photo":" photos")):"Photo slot";
-    if(items.length){
-      [].forEach.call(document.querySelectorAll('[data-cover-gal="'+k+'"] img'),function(img){
-        img.src=items[0].src;
-        img.alt=items[0].caption||ACTIVITY_PHOTOS[k].label;
-        img.hidden=false;
-      });
-    }
-  });
-  function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+    if(badge)badge.textContent=items.length?(items.length+(items.length===1?" photo":" photos")):"Photos coming soon";
+    [].forEach.call(document.querySelectorAll('[data-cover-gal="'+k+'"] img'),function(img){
+      if(!items.length){img.hidden=true;return}
+      img.loading="lazy";img.decoding="async";
+      img.src=items[0].src;img.alt=items[0].alt||"";img.hidden=false;
+    });
+  }
   function renderGallery(key){
     curAlbum=key;
-    var alb=ACTIVITY_PHOTOS[key];if(!alb||!galGrid)return;
+    var alb=ALBUMS[key];if(!alb||!galGrid)return;
     galTabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.gal===key)});
     if(galSub)galSub.textContent=alb.label;
     if(!alb.items.length){
-      galGrid.innerHTML=[1,2,3].map(function(n){
-        return '<div class="gal-slot">'+camSvg+'<b>Photo slot '+n+'</b><span>Photos coming soon</span></div>';
-      }).join("");
+      galGrid.innerHTML='<div class="gal-slot">'+camSvg+'<b>Photos coming soon</b><span>'+escHtml(alb.label)+'</span></div>';
       return;
     }
     galGrid.innerHTML=alb.items.map(function(p,idx){
-      return '<figure class="gal-item"><button type="button" data-idx="'+idx+'" aria-label="View photo: '+escHtml(p.caption||alb.label)+'"><img src="'+escHtml(p.src)+'" alt="'+escHtml(p.caption||alb.label)+'"></button>'+(p.caption?'<figcaption>'+escHtml(p.caption)+'</figcaption>':'')+'</figure>';
+      return '<figure class="gal-item"><button type="button" data-idx="'+idx+'" aria-label="Enlarge photo '+(idx+1)+' of '+alb.items.length+': '+escHtml(p.alt||p.caption||alb.label)+'"><img src="'+escHtml(p.src)+'" alt="'+escHtml(p.alt||"")+'" loading="lazy" decoding="async"></button>'+(p.caption?'<figcaption>'+escHtml(p.caption)+'</figcaption>':'')+'</figure>';
     }).join("");
   }
+  function lbFocusables(){return [].slice.call(lb.querySelectorAll("button"))}
   function openLb(idx){
-    var items=ACTIVITY_PHOTOS[curAlbum].items;if(!items.length||!lb)return;
+    var items=ALBUMS[curAlbum].items;if(!items.length||!lb)return;
     curIdx=(idx+items.length)%items.length;
-    lbImg.src=items[curIdx].src;
-    lbImg.alt=items[curIdx].caption||ACTIVITY_PHOTOS[curAlbum].label;
-    lbCap.textContent=items[curIdx].caption||ACTIVITY_PHOTOS[curAlbum].label;
-    lb.hidden=false;
+    var p=items[curIdx];
+    lbImg.src=p.src;lbImg.alt=p.alt||"";
+    lbCap.textContent=(p.caption||p.alt||ALBUMS[curAlbum].label)+" ("+(curIdx+1)+"/"+items.length+")";
+    if(lb.hidden){lbReturn=document.activeElement;lb.hidden=false;document.body.style.overflow="hidden";$("lb-close").focus()}
+  }
+  function closeLb(){
+    if(lb.hidden)return;
+    lb.hidden=true;document.body.style.overflow="";
+    if(lbReturn&&lbReturn.focus)lbReturn.focus();
+  }
+  function loadAlbum(k){
+    var base="assets/gallery/"+k+"/";
+    if(!window.fetch)return Promise.resolve();
+    return fetch(base+"photos.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{photos:[]}}).then(function(j){
+      ALBUMS[k].items=(j.photos||[]).filter(function(p){return p&&p.file}).map(function(p){return{src:base+p.file,alt:p.alt||"",caption:p.caption||""}});
+    }).catch(function(){});
   }
   if(galGrid){
     galTabs.forEach(function(b){b.addEventListener("click",function(){renderGallery(b.dataset.gal)})});
     [].forEach.call(document.querySelectorAll(".stop-gal-btn"),function(b){
       b.addEventListener("click",function(){
         renderGallery(b.dataset.gal);
-        var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:"smooth",block:"nearest"});
+        var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:motionOK?"smooth":"auto",block:"nearest"});
       });
     });
     [].forEach.call(document.querySelectorAll(".stop-media[data-cover-gal]"),function(m){
       function go(){
         var k=m.dataset.coverGal;
         renderGallery(k);
-        if(ACTIVITY_PHOTOS[k]&&ACTIVITY_PHOTOS[k].items.length){openLb(0);return}
-        var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:"smooth",block:"nearest"});
+        if(ALBUMS[k]&&ALBUMS[k].items.length){openLb(0);return}
+        var box=$("activity-gallery");if(box)box.scrollIntoView({behavior:motionOK?"smooth":"auto",block:"nearest"});
       }
       m.addEventListener("click",go);
       m.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
@@ -129,15 +175,24 @@
     galGrid.addEventListener("click",function(e){var btn=e.target.closest("button[data-idx]");if(btn)openLb(+btn.dataset.idx)});
     $("lb-prev").addEventListener("click",function(){openLb(curIdx-1)});
     $("lb-next").addEventListener("click",function(){openLb(curIdx+1)});
-    $("lb-close").addEventListener("click",function(){lb.hidden=true});
-    lb.addEventListener("click",function(e){if(e.target===lb)lb.hidden=true});
+    $("lb-close").addEventListener("click",closeLb);
+    lb.addEventListener("click",function(e){if(e.target===lb)closeLb()});
     document.addEventListener("keydown",function(e){
       if(lb.hidden)return;
-      if(e.key==="Escape")lb.hidden=true;
-      if(e.key==="ArrowLeft")openLb(curIdx-1);
-      if(e.key==="ArrowRight")openLb(curIdx+1);
+      if(e.key==="Escape"){e.preventDefault();closeLb()}
+      else if(e.key==="ArrowLeft")openLb(curIdx-1);
+      else if(e.key==="ArrowRight")openLb(curIdx+1);
+      else if(e.key==="Tab"){ /* keep focus inside the viewer */
+        var f=lbFocusables(),i=f.indexOf(document.activeElement);
+        e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
     });
+    Object.keys(ALBUMS).forEach(applyAlbumCounts);
     renderGallery("a2");
+    Promise.all(Object.keys(ALBUMS).map(loadAlbum)).then(function(){
+      Object.keys(ALBUMS).forEach(applyAlbumCounts);
+      renderGallery(curAlbum);
+    });
   }
 
   /* ---------- history strip (33 cards across 6 periods from Learning Tool 1 PDF) ---------- */

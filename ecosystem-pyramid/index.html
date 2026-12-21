@@ -6,9 +6,16 @@
 <title>GreenMind Ecosystem Pyramid · Interactive Learning Tool 3</title>
 <meta name="description" content="An interactive Erasmus+ learning tool showing how human actions affect different species across three European ecosystems: Germany, Madeira and Türkiye.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<link rel="canonical" href="https://greenmindproject.eu/ecosystem-pyramid/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GreenMind">
+<meta property="og:title" content="Ecosystem Pyramid · GreenMind">
+<meta property="og:description" content="An interactive Erasmus+ learning tool showing how human actions affect different species across three European ecosystems: Germany, Madeira and Türkiye.">
+<meta property="og:url" content="https://greenmindproject.eu/ecosystem-pyramid/">
+<meta property="og:image" content="https://greenmindproject.eu/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Fraunces and DM Sans are self-hosted (no requests to Google) -->
+<link rel="stylesheet" href="../css/fonts.css">
 <style>
 :root{
   color-scheme: light dark;
@@ -80,7 +87,7 @@ button,input{font:inherit;color:inherit}
   display:inline-flex;align-items:center;gap:10px;
   flex:none;
 }
-.eu-tab svg{width:46px;height:31px;flex:none;display:block}
+.eu-tab img{height:40px;width:auto;flex:none;display:block}
 .eu-text{
   font-family:Arial,Helvetica,sans-serif;
   font-weight:700;font-size:12px;line-height:1.2;
@@ -152,16 +159,18 @@ button,input{font:inherit;color:inherit}
 .tier.ld{width:100%;background:var(--soil)}
 .tier-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .tier-head b{font-family:var(--display);font-size:15.5px}
-.tier-energy{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.tier-energy{font-size:12px;font-weight:700;color:light-dark(#475A50,#A0B5AA);font-variant-numeric:tabular-nums}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .sp-chip{
   min-height:44px;min-width:128px;flex:1 1 136px;max-width:210px;
-  background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);
+  background:color-mix(in srgb,var(--card) calc(var(--vit,1) * 100%),transparent);
+  border:1.5px solid color-mix(in srgb,var(--ink) calc(var(--vit,1) * 14%),transparent);
   border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;
   display:flex;flex-direction:column;gap:4px;
   transition:opacity .35s ease,transform .15s ease,box-shadow .15s ease,border-color .15s ease;
 }
+.sp-chip.weak{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 .sp-chip:hover{transform:translateY(-2px);border-color:var(--ink)}
 .sp-chip[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
 .sp-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
@@ -238,7 +247,7 @@ button,input{font:inherit;color:inherit}
 .sp-fact{background:var(--butter);border-radius:12px;padding:10px 13px;font-size:14px}
 
 .lvl-bars{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.lvl-bars h4{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.lvl-bars .lvl-h{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .lb-row{display:grid;grid-template-columns:126px 1fr 40px;gap:10px;align-items:center;font-size:13.5px}
 .lb-track{height:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lb-fill{height:100%;border-radius:999px;transition:width .35s ease,background-color .35s ease}
@@ -260,7 +269,7 @@ button,input{font:inherit;color:inherit}
   border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;
   font-size:14px;font-weight:700;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);
 }
-.eg-bar span{font-weight:500;font-size:13px;color:var(--muted)}
+.eg-bar span{font-weight:500;font-size:13px;color:light-dark(#475A50,#A0B5AA)}
 
 /* Pressure & thinker cards */
 .p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -291,7 +300,10 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
 .foot-logos{display:flex;flex-wrap:wrap;align-items:center;gap:22px;flex:none}
 .foot-logos img{height:40px;width:auto;max-width:140px;object-fit:contain}
 .foot-logos img.ram{height:48px}
-.foot-disc{flex:1;min-width:260px;font-size:12.5px;line-height:1.5;color:#52675C}
+.foot-eu{height:60px;width:auto;flex:none}
+.foot-disc,.foot-proj{flex:1 1 100%;font-size:12.5px;line-height:1.5;color:#52675C;margin:0}
+.foot-legal{flex:1 1 100%;font-size:13.5px;font-weight:700;color:#52675C}
+.foot-legal a{color:#1F6E49}
 
 /* ---------- Responsive ---------- */
 @media (max-width:980px){
@@ -303,8 +315,7 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
   .p-grid,.w-grid,.sp-det-meta{grid-template-columns:1fr}
   .eg-bar{width:100%!important}
   .eu-tab{padding:6px 10px}
-  .eu-tab svg{width:36px;height:24px}
-  .eu-text{font-size:10.5px}
+  .eu-tab img{height:32px}
   .gm-brand{font-size:18px}
   .gm-brand svg{width:24px;height:24px}
   .lb-row{grid-template-columns:108px 1fr 36px}
@@ -319,13 +330,7 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="eu-tab" role="img" aria-label="Co-funded by the European Union">
-      <svg viewBox="0 0 810 540" aria-hidden="true">
-        <rect width="810" height="540" fill="#003399"/>
-        <path fill="#FFCC00" d="M585.0 240.0L591.7 260.7L613.5 260.7L595.9 273.5L602.6 294.3L585.0 281.5L567.4 294.3L574.1 273.5L556.5 260.7L578.3 260.7ZM560.9 330.0L567.6 350.7L589.4 350.7L571.8 363.5L578.5 384.3L560.9 371.5L543.3 384.3L550.0 363.5L532.4 350.7L554.1 350.7ZM495.0 395.9L501.7 416.6L523.5 416.6L505.9 429.4L512.6 450.2L495.0 437.3L477.4 450.2L484.1 429.4L466.5 416.6L488.3 416.6ZM405.0 420.0L411.7 440.7L433.5 440.7L415.9 453.5L422.6 474.3L405.0 461.5L387.4 474.3L394.1 453.5L376.5 440.7L398.3 440.7ZM315.0 395.9L321.7 416.6L343.5 416.6L325.9 429.4L332.6 450.2L315.0 437.3L297.4 450.2L304.1 429.4L286.5 416.6L308.3 416.6ZM249.1 330.0L255.9 350.7L277.6 350.7L260.0 363.5L266.7 384.3L249.1 371.5L231.5 384.3L238.2 363.5L220.6 350.7L242.4 350.7ZM225.0 240.0L231.7 260.7L253.5 260.7L235.9 273.5L242.6 294.3L225.0 281.5L207.4 294.3L214.1 273.5L196.5 260.7L218.3 260.7ZM249.1 150.0L255.9 170.7L277.6 170.7L260.0 183.5L266.7 204.3L249.1 191.5L231.5 204.3L238.2 183.5L220.6 170.7L242.4 170.7ZM315.0 84.1L321.7 104.8L343.5 104.8L325.9 117.7L332.6 138.4L315.0 125.6L297.4 138.4L304.1 117.7L286.5 104.8L308.3 104.8ZM405.0 60.0L411.7 80.7L433.5 80.7L415.9 93.5L422.6 114.3L405.0 101.5L387.4 114.3L394.1 93.5L376.5 80.7L398.3 80.7ZM495.0 84.1L501.7 104.8L523.5 104.8L505.9 117.7L512.6 138.4L495.0 125.6L477.4 138.4L484.1 117.7L466.5 104.8L488.3 104.8ZM560.9 150.0L567.6 170.7L589.4 170.7L571.8 183.5L578.5 204.3L560.9 191.5L543.3 204.3L550.0 183.5L532.4 170.7L554.1 170.7Z"/>
-      </svg>
-      <span class="eu-text">Co-funded by<br>the European Union</span>
-    </div>
+    <div class="eu-tab"><img src="../images/eu/eu-cofunded-horizontal.svg" alt="Co-funded by the European Union" width="124" height="40"></div>
     <a class="gm-brand" href="../" aria-label="GreenMind home">
       <svg viewBox="0 0 36 36" aria-hidden="true">
         <circle cx="19" cy="16" r="14" fill="var(--deep-mint)"/>
@@ -474,12 +479,15 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
 
 <footer>
   <div class="foot-inner">
+    <img class="foot-eu" src="../images/eu/eu-cofunded-horizontal.svg" alt="Co-funded by the European Union" width="186" height="60">
     <div class="foot-logos" aria-label="Partner organisations">
       <img src="assets/gyu.png" alt="GreenYOUnion e.V.">
       <img class="ram" src="assets/ram.png" alt="Associação Ramifica">
       <img src="assets/mda.png" alt="Modern Gelişim Derneği">
     </div>
-    <p class="foot-disc">Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the Nationale Agentur Bildung für Europa beim Bundesinstitut für Berufsbildung (NA beim BIBB). Neither the European Union nor the granting authority can be held responsible for them. · GreenMind: Philosophical Approaches to Sustainability · Project no. 2025-1-DE02-KA210-ADU-000364296</p>
+    <p class="foot-disc">Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the Nationale Agentur Bildung für Europa beim Bundesinstitut für Berufsbildung (NA beim BIBB). Neither the European Union nor the granting authority can be held responsible for them.</p>
+    <p class="foot-proj">GreenMind: Philosophical Approaches to Sustainability · Erasmus+ KA210-ADU Small-scale Partnership in Adult Education · Project no. 2025-1-DE02-KA210-ADU-000364296</p>
+    <nav class="foot-legal" aria-label="Legal"><a href="../impressum/">Impressum</a> · <a href="../privacy/">Privacy</a> · <a href="../accessibility/">Accessibility</a></nav>
   </div>
 </footer>
 
@@ -647,10 +655,11 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
   };
 
   function statusInfo(h) {
-    if (h >= 75) return { word: "Thriving", color: "#2F9163" };
-    if (h >= 50) return { word: "Stressed", color: "#D9A21E" };
-    if (h >= 25) return { word: "Endangered", color: "#D9692B" };
-    return { word: "Collapsing", color: "#C0392B" };
+    /* color: bars and fills · text: darker shade of the same hue for readable text (WCAG 4.5:1) */
+    if (h >= 75) return { word: "Thriving", color: "#2F9163", text: "#1F6E49" };
+    if (h >= 50) return { word: "Stressed", color: "#D9A21E", text: "#865F00" };
+    if (h >= 25) return { word: "Endangered", color: "#D9692B", text: "#A3511C" };
+    return { word: "Collapsing", color: "#C0392B", text: "#A33A2F" };
   }
 
   function computeModel() {
@@ -824,13 +833,15 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
     var chip = $("pyramid").querySelector('button[data-sp="' + key + '"]');
     if (!chip) return;
     var st = statusInfo(h);
-    chip.style.opacity = (0.35 + 0.65 * (h / 100)).toFixed(3);
+    /* weaker species fade into the tier: the card's fill and border fade, the text stays readable */
+    chip.style.setProperty("--vit", (0.35 + 0.65 * (h / 100)).toFixed(3));
+    chip.classList.toggle("weak", h < 50);
     chip.setAttribute("aria-pressed", state.selectedKey === key ? "true" : "false");
     var sc = chip.querySelector(".sp-score");
     var sub = chip.querySelector(".sp-sub");
     var bar = chip.querySelector(".sp-bar i");
-    if (sc) { sc.textContent = h; sc.style.color = st.color; }
-    if (sub) { sub.textContent = st.word; sub.style.color = st.color; }
+    if (sc) { sc.textContent = h; sc.style.color = st.text; }
+    if (sub) { sub.textContent = st.word; sub.style.color = st.text; }
     if (bar) { bar.style.width = h + "%"; bar.style.background = st.color; }
   }
 
@@ -841,9 +852,9 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
 
     // Biodiversity index
     $("bio-num").textContent = m.index;
-    $("bio-num").style.color = idxSt.color;
+    $("bio-num").style.color = idxSt.text;
     $("bio-status").textContent = idxSt.word + " · " + eco.desc;
-    $("bio-status").style.color = idxSt.color;
+    $("bio-status").style.color = idxSt.text;
     $("bio-fill").style.width = m.index + "%";
     $("bio-fill").style.backgroundColor = idxSt.color;
     $("bio-prog").setAttribute("aria-valuenow", m.index);
@@ -940,7 +951,7 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
         '<div class="sp-detail-card">' +
           '<div class="sp-det-head">' +
             '<div><span class="eyebrow">' + esc(lvlName) + '</span><h3>' + esc(sp.name) + '</h3></div>' +
-            '<span class="sp-score" style="font-size:20px;color:' + st.color + '">' + h + ' · ' + st.word + '</span>' +
+            '<span class="sp-score" style="font-size:20px;color:' + st.text + '">' + h + ' · ' + st.word + '</span>' +
           '</div>' +
           '<div class="sp-det-meta">' +
             '<div><span>What it eats</span>' + esc(sp.eats) + '</div>' +
@@ -961,11 +972,11 @@ footer{margin-top:52px;background:#FFFFFF;color:#1F342B;border-top:1px solid #D3
       { label: "Producers", val: Math.round(m.levelAvg[0]) },
       { label: "Decomposers", val: Math.round(m.decHealth) }
     ];
-    $("level-bars").innerHTML = '<h4>Average health by level</h4>' + rows.map(function (r) {
+    $("level-bars").innerHTML = '<h3 class="lvl-h">Average health by level</h3>' + rows.map(function (r) {
       var st = statusInfo(r.val);
       return '<div class="lb-row"><span>' + r.label + '</span>' +
         '<div class="lb-track"><div class="lb-fill" style="width:' + r.val + '%;background:' + st.color + '"></div></div>' +
-        '<span class="lb-num" style="color:' + st.color + '">' + r.val + '</span></div>';
+        '<span class="lb-num" style="color:' + st.text + '">' + r.val + '</span></div>';
     }).join("");
   }
 
