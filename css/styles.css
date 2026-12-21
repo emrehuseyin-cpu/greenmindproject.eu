@@ -619,3 +619,27 @@ nav.links a.back{color:var(--ink);font-weight:700}
 
 /* text on rose cards: slightly darker muted for 4.5:1 contrast */
 .fact[style*="--rose"] span,.out[style*="--rose"] p,.out[style*="--rose"] .lead{color:#475A50}
+
+/* History Strip page */
+.hs-hero{padding-block:64px 24px}
+.hs-hero h1{font-size:clamp(36px,5.6vw,64px);letter-spacing:-.02em;margin:14px 0 18px;max-width:18ch}
+.hs-hero h1 em{font-style:italic;color:var(--leaf-ink);font-weight:500}
+.hs-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700;color:var(--leaf-ink);margin-bottom:18px}
+.hs-hero .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hs-hero .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hs-gallery{padding-top:40px}
+.hs-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.hs-item figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;height:100%;display:flex;flex-direction:column}
+.hs-open{display:block;width:100%;padding:0;border:0;background:var(--bg);cursor:zoom-in;aspect-ratio:1600/1131;overflow:hidden}
+.hs-open img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.hs-open:hover img{transform:scale(1.02)}
+.hs-item figcaption{padding:14px 18px 18px;display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--muted)}
+.hs-item figcaption b{font-family:var(--display);font-size:19px;font-weight:600;color:var(--ink)}
+.hs-credits{margin-top:22px;font-size:14px;color:var(--muted)}
+.hs-related{padding-top:20px}
+.hs-rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.hs-rel{border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.hs-rel p{color:#475A50;font-size:16px}
+.hs-rel .state{font-size:13px;font-weight:700;color:var(--ink);margin-top:auto}
+.hs-rel .btn{margin-top:auto;padding:9px 16px;font-size:14px}
+@media (max-width:860px){.hs-grid{grid-template-columns:1fr}.hs-rel-grid{grid-template-columns:1fr}}
